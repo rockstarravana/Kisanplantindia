@@ -1,0 +1,2362 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KisanPlant India — 100% Free Farmers & Nurseries Plant Marketplace</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome 6 CDN (for crisp Admin-editable icons) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            forest: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Leaflet.js CSS & JS CDN for Interactive India Map -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f4f7f5;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    #indiaMap {
+      height: 480px;
+      width: 100%;
+      z-index: 1;
+      border-radius: 1rem;
+    }
+    @media (max-width: 768px) {
+      #indiaMap { height: 340px; }
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- ==================== TOP PROMOTION BANNER (Admin Controlled) ==================== -->
+  <div id="promoBanner" class="bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 text-white text-center py-2 px-4 text-xs sm:text-sm font-semibold shadow-sm z-40">
+    <span id="promoBannerText">🌱 100% Free Direct-from-Farmer Plant Marketplace! Zero Commission Across India.</span>
+  </div>
+
+  <!-- ==================== MOBILE TOP HEADER (Visible on < lg) ==================== -->
+  <header class="lg:hidden bg-white border-b border-emerald-100 sticky top-0 z-30 px-4 py-3 flex items-center justify-between shadow-sm">
+    <div class="flex items-center gap-2.5">
+      <button onclick="toggleMobileSidebar()" class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-800 flex items-center justify-center hover:bg-emerald-100 transition" aria-label="Open menu">
+        <i class="fa-solid fa-bars text-lg"></i>
+      </button>
+      <div class="flex items-center gap-2 cursor-pointer" onclick="switchTab('shop')">
+        <div id="mobileBrandIcon" class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-sm shadow">
+          <i class="fa-solid fa-seedling"></i>
+        </div>
+        <span id="mobileSiteName" class="font-extrabold text-emerald-900 text-base tracking-tight">KisanPlant India</span>
+      </div>
+    </div>
+    <button onclick="switchTab('sell')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold shadow-sm">
+      + Sell Free
+    </button>
+  </header>
+
+  <!-- ==================== MOBILE SIDEBAR BACKDROP ==================== -->
+  <div id="sidebarBackdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden lg:hidden"></div>
+
+  <!-- ==================== APP SHELL: LEFT DASHBOARD + MAIN CONTENT ==================== -->
+  <div class="flex-1 flex relative max-w-[1600px] w-full mx-auto">
+
+    <!-- =================================================================== -->
+    <!-- PERSISTENT LEFT DASHBOARD (SIDEBAR)                                 -->
+    <!-- =================================================================== -->
+    <aside id="leftSidebar" class="fixed lg:sticky top-0 left-0 z-50 lg:z-20 h-screen w-72 bg-white border-r border-emerald-100 shadow-xl lg:shadow-none flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out overflow-y-auto no-scrollbar">
+
+      <!-- 1. Brand Logo Icon & Website Name (Editable by Admin) -->
+      <div class="p-5 border-b border-emerald-100 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('shop')">
+          <div id="sidebarBrandIcon" class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 to-green-700 text-white flex items-center justify-center text-xl shadow-md shrink-0 overflow-hidden">
+            <i class="fa-solid fa-seedling"></i>
+          </div>
+          <div class="min-w-0">
+            <h1 id="sidebarSiteName" class="font-extrabold text-emerald-950 text-base leading-tight truncate">KisanPlant India</h1>
+            <p id="sidebarTagline" class="text-[11px] text-emerald-700 font-semibold truncate">100% Free • Farmers to You</p>
+          </div>
+        </div>
+        <button onclick="toggleMobileSidebar(false)" class="lg:hidden w-8 h-8 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- User Status Pill (when logged in) -->
+      <div id="sidebarUserCard" class="hidden mx-4 mt-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div id="sidebarUserName" class="text-xs font-extrabold text-emerald-900 truncate"></div>
+          <div id="sidebarUserRole" class="text-[10px] font-semibold text-emerald-700"></div>
+        </div>
+        <button onclick="logoutUser()" class="text-[11px] font-bold text-rose-600 hover:text-rose-800 px-2 py-1 rounded-lg bg-white border border-rose-200 shrink-0">
+          Logout
+        </button>
+      </div>
+
+      <!-- 2. Navigation Menu (Icons Dynamically Editable by Admin) -->
+      <nav class="p-3 space-y-1">
+        <div class="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Navigation</div>
+
+        <button onclick="switchTab('shop')" id="nav-shop" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition bg-emerald-600 text-white shadow-sm">
+          <span id="navIcon-shop" class="w-5 text-center"><i class="fa-solid fa-store"></i></span>
+          <span>Shop & 100 Plants</span>
+        </button>
+
+        <button onclick="switchTab('pricelist')" id="nav-pricelist" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition text-slate-700 hover:bg-emerald-50 hover:text-emerald-800">
+          <span id="navIcon-pricelist" class="w-5 text-center"><i class="fa-solid fa-list-check"></i></span>
+          <span>All Price List</span>
+        </button>
+
+        <button onclick="switchTab('map')" id="nav-map" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition text-slate-700 hover:bg-emerald-50 hover:text-emerald-800">
+          <span id="navIcon-map" class="w-5 text-center"><i class="fa-solid fa-map-location-dot"></i></span>
+          <span>India Nursery Map</span>
+        </button>
+
+        <button onclick="switchTab('sell')" id="nav-sell" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition text-slate-700 hover:bg-emerald-50 hover:text-emerald-800">
+          <span id="navIcon-sell" class="w-5 text-center"><i class="fa-solid fa-circle-plus"></i></span>
+          <span>Sell / Add Plant</span>
+        </button>
+
+        <button onclick="switchTab('sponsors')" id="nav-sponsors" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition text-slate-700 hover:bg-emerald-50 hover:text-emerald-800">
+          <span id="navIcon-sponsors" class="w-5 text-center"><i class="fa-solid fa-handshake"></i></span>
+          <span>Sponsors</span>
+        </button>
+
+        <button onclick="switchTab('login')" id="nav-login" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition text-slate-700 hover:bg-emerald-50 hover:text-emerald-800">
+          <span id="navIcon-login" class="w-5 text-center"><i class="fa-solid fa-user-circle"></i></span>
+          <span id="navLoginLabel">Login / Account</span>
+        </button>
+
+        <!-- Admin Panel Nav (Strictly Visible Only When Logged In As Admin) -->
+        <button onclick="switchTab('admin')" id="nav-admin" class="nav-btn hidden w-full items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-bold transition bg-amber-100 text-amber-900 hover:bg-amber-200 border border-amber-300 mt-2">
+          <div class="flex items-center gap-3">
+            <span id="navIcon-admin" class="w-5 text-center"><i class="fa-solid fa-shield-halved"></i></span>
+            <span>Admin Panel</span>
+          </div>
+          <span id="pendingBadgeCount" class="hidden bg-rose-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">0</span>
+        </button>
+      </nav>
+
+      <!-- 3. Custom Website Icons / Quick Links Strip (Admin Can Add/Edit/Delete) -->
+      <div class="px-4 py-3 border-t border-slate-100">
+        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Quick Links & Icons</div>
+        <div id="sidebarCustomIcons" class="flex flex-wrap gap-2">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+
+      <!-- 4. Dedicated "Admin Contact for Sponsor" Card in Left Dashboard -->
+      <div class="mx-3 my-2 p-4 rounded-2xl bg-gradient-to-br from-amber-50 via-orange-50 to-amber-100 border border-amber-200 shadow-sm space-y-2.5">
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center text-sm shadow-sm shrink-0">
+            <i class="fa-solid fa-bullhorn"></i>
+          </span>
+          <div>
+            <h3 class="text-xs font-extrabold text-amber-950 leading-tight">Want to Sponsor <span class="siteNameInline">KisanPlant India</span>?</h3>
+            <p class="text-[10px] text-amber-800 font-medium">Reach thousands of Indian farmers</p>
+          </div>
+        </div>
+        <p id="sidebarSponsorNote" class="text-[11px] text-amber-900/90 leading-relaxed">
+          Promote your agri-brand, seeds, tools, or nursery directly to farmers & plant lovers.
+        </p>
+        <div class="bg-white/80 rounded-xl p-2.5 border border-amber-200/80 space-y-1 text-[11px]">
+          <div class="flex items-center gap-1.5 text-slate-700 font-semibold truncate">
+            <i class="fa-solid fa-envelope text-amber-600 w-4 text-center"></i>
+            <span id="sidebarAdminGmail" class="truncate">admin@kisanplant.com</span>
+          </div>
+          <div class="flex items-center gap-1.5 text-slate-700 font-semibold truncate">
+            <i class="fa-solid fa-phone text-emerald-600 w-4 text-center"></i>
+            <span id="sidebarAdminPhone" class="truncate">+91 98765 43210</span>
+          </div>
+        </div>
+        <button onclick="openSponsorInquiryModal()" class="w-full py-2 px-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-sm transition flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-paper-plane"></i> Contact Admin for Sponsorship
+        </button>
+      </div>
+
+      <!-- 5. Mini Sponsor Spotlight in Sidebar -->
+      <div class="px-4 py-3 mt-auto border-t border-slate-100">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Our Sponsors</span>
+          <button onclick="switchTab('sponsors')" class="text-[10px] font-bold text-emerald-700 hover:underline">View All</button>
+        </div>
+        <div id="sidebarSponsorSpotlight" class="space-y-2">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+    </aside>
+
+    <!-- =================================================================== -->
+    <!-- MAIN CONTENT AREA                                                   -->
+    <!-- =================================================================== -->
+    <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 space-y-6">
+
+      <!-- ================================================================= -->
+      <!-- TAB 1: SHOP & 100 INDIAN PLANTS                                   -->
+      <!-- ================================================================= -->
+      <section id="tab-shop" class="tab-section space-y-6">
+        <!-- Hero Banner -->
+        <div class="bg-gradient-to-br from-emerald-800 via-emerald-700 to-green-900 rounded-2xl p-6 sm:p-8 text-white shadow-lg">
+          <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-5">
+            <div class="max-w-2xl">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-emerald-100 text-xs font-bold mb-3">
+                <i class="fa-solid fa-leaf"></i> 100% Free • Direct Farmer-to-Customer Platform
+              </span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+                100+ Authentic Indian Plants & Live Nursery Prices
+              </h2>
+              <p class="text-emerald-100/90 text-sm mt-2">
+                Buy fruit saplings, flowering plants, indoor greens, medicinal herbs, spices, and timber trees directly from Indian farmers, nursery owners, and workers with zero commission.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2.5 shrink-0">
+              <button onclick="switchTab('sell')" class="px-4 py-2.5 bg-amber-400 hover:bg-amber-300 text-emerald-950 font-bold rounded-xl text-sm shadow transition flex items-center gap-2">
+                <i class="fa-solid fa-plus"></i> Sell Plant Free
+              </button>
+              <button onclick="switchTab('map')" class="px-4 py-2.5 bg-white/15 hover:bg-white/25 text-white font-semibold rounded-xl text-sm border border-white/20 transition flex items-center gap-2">
+                <i class="fa-solid fa-location-dot"></i> Nearby Nurseries
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Active Sponsors Showcase Strip -->
+        <div id="shopSponsorsStrip" class="bg-amber-50/80 border border-amber-200/90 rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-amber-900 flex items-center gap-1.5">
+              <i class="fa-solid fa-star text-amber-500"></i> Featured Sponsors
+            </span>
+            <button onclick="openSponsorInquiryModal()" class="text-xs font-bold text-amber-800 hover:underline">
+              Become a Sponsor →
+            </button>
+          </div>
+          <div id="shopSponsorsList" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Shop Bar: Search, Sort, View Toggle & Category Pills -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-4">
+          <div class="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+            <div class="relative flex-1">
+              <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+              <input type="text" id="shopSearchInput" oninput="renderShop()" placeholder="Search 100+ plants by name, city, state, or nursery..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none text-sm transition" />
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="shopSortSelect" onchange="renderShop()" class="px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-700 outline-none focus:border-emerald-500">
+                <option value="default">Sort: Featured</option>
+                <option value="price-asc">Price: Low to High</option>
+                <option value="price-desc">Price: High to Low</option>
+                <option value="name-asc">Name: A to Z</option>
+              </select>
+
+              <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+                <button id="viewGridBtn" onclick="setShopView('grid')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-emerald-700 shadow-sm transition">
+                  <i class="fa-solid fa-grip"></i> Cards
+                </button>
+                <button id="viewTableBtn" onclick="setShopView('table')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">
+                  <i class="fa-solid fa-table-list"></i> Price List
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Category Filter Pills (with Admin-editable Category Icons) -->
+          <div id="categoryPills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+            <!-- Populated by JS -->
+          </div>
+
+          <div class="flex items-center justify-between text-xs text-slate-500 pt-1 border-t border-slate-100">
+            <span id="shopResultCount" class="font-bold text-slate-700">Showing 100 plants</span>
+            <span>Click any plant for seller contact & details</span>
+          </div>
+        </div>
+
+        <!-- Shop Cards Grid View -->
+        <div id="shopGridView" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Shop All Price List Table View -->
+        <div id="shopTableView" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-emerald-50 text-emerald-900 text-xs uppercase tracking-wider border-b border-emerald-100">
+                  <th class="py-3.5 px-4 font-bold">#</th>
+                  <th class="py-3.5 px-4 font-bold">Plant</th>
+                  <th class="py-3.5 px-4 font-bold">Category</th>
+                  <th class="py-3.5 px-4 font-bold">Expected Price</th>
+                  <th class="py-3.5 px-4 font-bold">Seller / Nursery</th>
+                  <th class="py-3.5 px-4 font-bold">Location</th>
+                  <th class="py-3.5 px-4 font-bold text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="shopTableBody" class="divide-y divide-slate-100 text-sm">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- TAB 2: INTERACTIVE INDIA MAP (NEARBY NURSERIES & PLANTS)          -->
+      <!-- ================================================================= -->
+      <section id="tab-map" class="tab-section hidden space-y-6">
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-4">
+            <div>
+              <h2 class="text-xl font-extrabold text-emerald-900 flex items-center gap-2">
+                <i class="fa-solid fa-map-location-dot text-emerald-600"></i> India Nursery & Plant Locator Map
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+                Find nurseries across India. Use GPS or choose a city to sort nurseries and plants by nearest distance.
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="detectUserLocation()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold rounded-xl shadow-sm transition flex items-center gap-2">
+                <i class="fa-solid fa-location-crosshairs"></i> Detect My Location
+              </button>
+              <select id="manualCitySelect" onchange="selectManualCity()" class="px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm font-semibold text-slate-700 outline-none focus:border-emerald-500">
+                <option value="">-- Pick Indian City --</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="indiaMap" class="border border-emerald-200 shadow-inner"></div>
+        </div>
+
+        <!-- Nearby Nurseries Sorted List -->
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h3 id="nearbyListTitle" class="text-lg font-bold text-slate-800">Active Nurseries Across India</h3>
+            <span id="nearbyCoordsBadge" class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
+              Showing all nurseries
+            </span>
+          </div>
+          <div id="nearbyNurseriesList" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- TAB 3: SELL / ADD PLANT (100% FREE FOR ALL)                       -->
+      <!-- ================================================================= -->
+      <section id="tab-sell" class="tab-section hidden max-w-3xl mx-auto">
+        <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200">
+          <div class="mb-6">
+            <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold mb-2">
+              100% Free Listing • Farmers, Nursery Owners & Workers
+            </span>
+            <h2 class="text-2xl font-extrabold text-emerald-900">Sell or Add a Plant</h2>
+            <p class="text-sm text-slate-500 mt-1">
+              Upload your plant photo, set your expected price, and connect directly with buyers across India.
+            </p>
+          </div>
+
+          <form id="sellPlantForm" onsubmit="handleSellPlantSubmit(event)" class="space-y-5">
+            <!-- Role Selector -->
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">Your Role *</label>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <label class="cursor-pointer">
+                  <input type="radio" name="sellerRole" value="Nursery Owner" checked class="peer sr-only" />
+                  <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-emerald-600 peer-checked:bg-emerald-50 text-center transition">
+                    <i class="fa-solid fa-house-chimney text-emerald-700 text-lg"></i>
+                    <div class="text-xs font-bold text-slate-800 mt-1">Nursery Owner</div>
+                  </div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="sellerRole" value="Nursery Worker" class="peer sr-only" />
+                  <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-emerald-600 peer-checked:bg-emerald-50 text-center transition">
+                    <i class="fa-solid fa-person-digging text-emerald-700 text-lg"></i>
+                    <div class="text-xs font-bold text-slate-800 mt-1">Nursery Worker</div>
+                  </div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="sellerRole" value="Farmer / Customer" class="peer sr-only" />
+                  <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-emerald-600 peer-checked:bg-emerald-50 text-center transition">
+                    <i class="fa-solid fa-wheat-awn text-emerald-700 text-lg"></i>
+                    <div class="text-xs font-bold text-slate-800 mt-1">Farmer / Customer</div>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Plant Name *</label>
+                <input type="text" id="sellPlantName" required placeholder="e.g., Alphonso Mango Grafted" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Category *</label>
+                <select id="sellCategory" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-emerald-500 outline-none text-sm">
+                  <option value="Fruit Plants">Fruit Plants</option>
+                  <option value="Flowering Plants">Flowering Plants</option>
+                  <option value="Indoor Plants">Indoor Plants</option>
+                  <option value="Medicinal & Herbs">Medicinal & Herbs</option>
+                  <option value="Spices & Plantation">Spices & Plantation</option>
+                  <option value="Palms & Ornamentals">Palms & Ornamentals</option>
+                  <option value="Timber & Shade Trees">Timber & Shade Trees</option>
+                  <option value="Vegetable & Kitchen">Vegetable & Kitchen</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Expected Price (₹ INR) *</label>
+                <input type="number" id="sellPrice" required min="1" placeholder="e.g., 150" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Nursery / Seller Name *</label>
+                <input type="text" id="sellNurseryName" required placeholder="e.g., Malnad Agro Nursery" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-sm" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Nearest Major City / State *</label>
+                <select id="sellCitySelect" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-emerald-500 outline-none text-sm"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Town / Village (Optional)</label>
+                <input type="text" id="sellCustomTown" placeholder="e.g., Soraba, Taluk..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-sm" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Contact Phone / WhatsApp *</label>
+                <input type="text" id="sellPhone" required placeholder="+91 98765 43210" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Contact Gmail ID *</label>
+                <input type="email" id="sellGmail" required placeholder="seller@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-sm" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Plant Details & Care Notes</label>
+              <textarea id="sellDescription" rows="3" placeholder="Height, pot/bag size, grafted/organic details..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-sm"></textarea>
+            </div>
+
+            <!-- Image Upload (Compressed Data URL) OR URL -->
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+              <label class="block text-xs font-bold text-slate-700">Plant Image (Upload Photo or Paste URL)</label>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+                <input type="file" id="sellImageFile" accept="image/*" onchange="handlePlantImageUpload(event)" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-100 file:text-emerald-800 hover:file:bg-emerald-200 cursor-pointer" />
+                <input type="url" id="sellImageUrl" oninput="previewPlantUrlImage()" placeholder="Or paste image URL (https://...)" class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs outline-none focus:border-emerald-500" />
+              </div>
+              <div id="sellImagePreviewContainer" class="hidden pt-2">
+                <img id="sellImagePreview" src="" alt="Preview" class="h-36 w-36 object-cover rounded-xl border border-emerald-200 shadow-sm" />
+              </div>
+            </div>
+
+            <button type="submit" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-md transition text-sm">
+              <i class="fa-solid fa-seedling mr-1"></i> Submit Plant Listing (100% Free)
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- TAB 4: DEDICATED SPONSORS PAGE                                    -->
+      <!-- ================================================================= -->
+      <section id="tab-sponsors" class="tab-section hidden space-y-6">
+        <div class="bg-gradient-to-r from-amber-600 via-orange-500 to-amber-500 rounded-2xl p-6 sm:p-8 text-white shadow-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full bg-white/20 text-xs font-bold mb-2">Official Partners</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold">Our Valued Sponsors</h2>
+            <p class="text-amber-50 text-sm mt-1 max-w-xl">
+              These sponsors help keep <span class="siteNameInline font-bold">KisanPlant India</span> 100% free for Indian farmers, nursery workers, and plant buyers.
+            </p>
+          </div>
+          <button onclick="openSponsorInquiryModal()" class="px-5 py-3 bg-white text-amber-900 hover:bg-amber-50 font-extrabold rounded-xl text-sm shadow transition shrink-0">
+            <i class="fa-solid fa-handshake mr-1.5"></i> Become a Sponsor
+          </button>
+        </div>
+
+        <div id="sponsorsPageGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- TAB 5: LOGIN PANEL (CUSTOMER & ADMIN)                             -->
+      <!-- ================================================================= -->
+      <section id="tab-login" class="tab-section hidden max-w-md mx-auto">
+        <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200">
+          <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl mb-6">
+            <button id="loginTabCustomerBtn" onclick="switchLoginMode('customer')" class="py-2 rounded-lg text-xs font-bold bg-white text-emerald-700 shadow-sm transition">
+              <i class="fa-solid fa-user mr-1"></i> Customer / Farmer
+            </button>
+            <button id="loginTabAdminBtn" onclick="switchLoginMode('admin')" class="py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">
+              <i class="fa-solid fa-shield-halved mr-1"></i> Admin Only
+            </button>
+          </div>
+
+          <!-- Customer / Farmer Login -->
+          <form id="customerLoginForm" onsubmit="handleCustomerLogin(event)" class="space-y-4">
+            <div>
+              <h2 class="text-xl font-extrabold text-slate-800">Customer & Nursery Login</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Instant free access for farmers, nursery staff, and buyers.</p>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Full Name *</label>
+              <input type="text" id="custName" required placeholder="e.g., Ramesh Gowda" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-emerald-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Gmail ID or Phone *</label>
+              <input type="text" id="custContact" required placeholder="ramesh@gmail.com or +91..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-emerald-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Account Role *</label>
+              <select id="custRole" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm outline-none focus:border-emerald-500">
+                <option value="Customer">Customer (Buyer)</option>
+                <option value="Farmer">Farmer</option>
+                <option value="Nursery Owner">Nursery Owner</option>
+                <option value="Nursery Worker">Nursery Worker</option>
+              </select>
+            </div>
+            <button type="submit" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow transition text-sm">
+              Continue Free →
+            </button>
+          </form>
+
+          <!-- Admin Login -->
+          <form id="adminLoginForm" onsubmit="handleAdminLogin(event)" class="hidden space-y-4">
+            <div>
+              <h2 class="text-xl font-extrabold text-amber-900">Admin Control Login</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Strictly for website owner to manage listings, sponsors & icons.</p>
+            </div>
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+              <strong>Default Admin Credentials:</strong><br />
+              Gmail: <code class="font-mono font-bold">admin@kisanplant.com</code><br />
+              Password: <code class="font-mono font-bold">admin123</code>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Admin Gmail ID *</label>
+              <input type="email" id="adminEmailInput" required placeholder="admin@kisanplant.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-amber-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Admin Password *</label>
+              <input type="password" id="adminPassInput" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-amber-500" />
+            </div>
+            <button type="submit" class="w-full py-3 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl shadow transition text-sm">
+              <i class="fa-solid fa-shield-halved mr-1"></i> Login to Admin Panel
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- TAB 6: ADMIN CONTROL PANEL (ADMIN ONLY)                           -->
+      <!-- ================================================================= -->
+      <section id="tab-admin" class="tab-section hidden space-y-6">
+        <!-- Admin Stats -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="text-xs font-bold text-slate-500 uppercase">Approved Plants</div>
+            <div id="statApproved" class="text-2xl font-extrabold text-emerald-700 mt-1">100</div>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-amber-200 shadow-sm">
+            <div class="text-xs font-bold text-amber-700 uppercase">Pending Approval</div>
+            <div id="statPending" class="text-2xl font-extrabold text-amber-600 mt-1">0</div>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="text-xs font-bold text-slate-500 uppercase">Active Sponsors</div>
+            <div id="statSponsors" class="text-2xl font-extrabold text-orange-600 mt-1">3</div>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="text-xs font-bold text-slate-500 uppercase">Custom Icons</div>
+            <div id="statIcons" class="text-2xl font-extrabold text-indigo-600 mt-1">4</div>
+          </div>
+        </div>
+
+        <!-- Admin Sub-Tabs Navigation -->
+        <div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap gap-2">
+          <button onclick="switchAdminSubTab('listings')" id="adminSubBtn-listings" class="admin-sub-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 text-white transition">
+            <i class="fa-solid fa-seedling mr-1"></i> Listings & Approvals
+          </button>
+          <button onclick="switchAdminSubTab('sponsors')" id="adminSubBtn-sponsors" class="admin-sub-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
+            <i class="fa-solid fa-handshake mr-1"></i> Sponsors Manager
+          </button>
+          <button onclick="switchAdminSubTab('icons')" id="adminSubBtn-icons" class="admin-sub-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
+            <i class="fa-solid fa-icons mr-1"></i> Website Icons Manager
+          </button>
+          <button onclick="switchAdminSubTab('settings')" id="adminSubBtn-settings" class="admin-sub-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
+            <i class="fa-solid fa-gear mr-1"></i> Site Settings & Promos
+          </button>
+        </div>
+
+        <!-- ADMIN SUB-TAB A: LISTINGS & APPROVALS -->
+        <div id="adminSub-listings" class="admin-sub-panel space-y-5">
+          <!-- Pending Queue -->
+          <div class="bg-white rounded-2xl p-5 border border-amber-200 shadow-sm">
+            <h3 class="text-base font-extrabold text-amber-900 mb-3 flex items-center gap-2">
+              <i class="fa-solid fa-clock"></i> Pending Plant Approvals
+            </h3>
+            <div id="adminPendingList" class="space-y-3"></div>
+          </div>
+
+          <!-- Manage Existing Plants -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+              <h3 class="text-base font-extrabold text-slate-800">Manage All Approved Plants</h3>
+              <div class="flex gap-2">
+                <input type="text" id="adminPlantSearch" oninput="renderAdminPlantsTable()" placeholder="Search plants..." class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm outline-none focus:border-emerald-500" />
+                <button onclick="switchTab('sell')" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs sm:text-sm whitespace-nowrap">
+                  + Add Plant
+                </button>
+              </div>
+            </div>
+            <div class="overflow-x-auto max-h-96 overflow-y-auto border border-slate-100 rounded-xl">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead class="bg-slate-50 sticky top-0 text-slate-600 uppercase text-[11px]">
+                  <tr>
+                    <th class="py-2.5 px-3">Plant</th>
+                    <th class="py-2.5 px-3">Category</th>
+                    <th class="py-2.5 px-3">Price (₹)</th>
+                    <th class="py-2.5 px-3">Nursery & City</th>
+                    <th class="py-2.5 px-3 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="adminPlantsTableBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ADMIN SUB-TAB B: SPONSORS MANAGER (ADMIN ONLY) -->
+        <div id="adminSub-sponsors" class="admin-sub-panel hidden space-y-5">
+          <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm">
+            <h3 id="sponsorFormHeading" class="text-base font-extrabold text-slate-800 mb-4 flex items-center gap-2">
+              <i class="fa-solid fa-handshake text-amber-600"></i> Add / Edit Sponsor
+            </h3>
+            <form id="adminSponsorForm" onsubmit="handleSaveSponsor(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <input type="hidden" id="sponsorEditId" value="" />
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Sponsor Name *</label>
+                <input type="text" id="sponsorName" required placeholder="e.g., GreenHarvest Seeds India" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-emerald-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Sponsor Tier *</label>
+                <select id="sponsorTier" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm outline-none focus:border-emerald-500">
+                  <option value="Gold Sponsor">Gold Sponsor</option>
+                  <option value="Silver Sponsor">Silver Sponsor</option>
+                  <option value="Official Partner">Official Partner</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Tagline / Special Offer *</label>
+                <input type="text" id="sponsorTagline" required placeholder="e.g., Organic bio-fertilizers at 20% off for farmers" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-emerald-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Website or Contact Link</label>
+                <input type="text" id="sponsorLink" placeholder="https://example.com or mailto:..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-emerald-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Sponsor Logo (Emoji, FontAwesome class, or Image URL)</label>
+                <input type="text" id="sponsorLogo" placeholder="e.g., 🌾 or fa-solid fa-tractor or https://..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-emerald-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Or Upload Logo Image</label>
+                <input type="file" id="sponsorLogoFile" accept="image/*" onchange="handleSponsorLogoUpload(event)" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-amber-100 file:text-amber-900 cursor-pointer" />
+              </div>
+              <div class="md:col-span-2 flex gap-2">
+                <button type="submit" class="px-5 py-2.5 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl text-sm shadow-sm transition">
+                  <i class="fa-solid fa-floppy-disk mr-1"></i> Save Sponsor
+                </button>
+                <button type="button" onclick="resetSponsorForm()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-sm">
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Existing Sponsors List -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+            <h3 class="text-base font-extrabold text-slate-800 mb-3">Active Sponsors</h3>
+            <div id="adminSponsorsList" class="space-y-3"></div>
+          </div>
+        </div>
+
+        <!-- ADMIN SUB-TAB C: WEBSITE ICONS MANAGER (ADMIN ONLY) -->
+        <div id="adminSub-icons" class="admin-sub-panel hidden space-y-5">
+          <!-- Built-in Icon Picker Helper -->
+          <div class="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-4">
+            <div class="text-xs font-extrabold text-emerald-900 mb-2">
+              <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Quick Icon Reference (Click any icon to copy its class/emoji, or paste any Image URL)
+            </div>
+            <div id="iconPickerBar" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <!-- 1. Brand Logo & Navigation Icons -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+            <h3 class="text-base font-extrabold text-slate-800">1. Brand Logo & Sidebar Navigation Icons</h3>
+            <div id="adminSystemIconsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+            <button onclick="saveSystemIcons()" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-sm shadow-sm transition">
+              <i class="fa-solid fa-check mr-1"></i> Apply Brand & Navigation Icons
+            </button>
+          </div>
+
+          <!-- 2. Category Icons -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+            <h3 class="text-base font-extrabold text-slate-800">2. Plant Category Icons</h3>
+            <div id="adminCategoryIconsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+            <button onclick="saveCategoryIcons()" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-sm shadow-sm transition">
+              <i class="fa-solid fa-check mr-1"></i> Apply Category Icons
+            </button>
+          </div>
+
+          <!-- 3. Custom Website Quick-Action / Social Icons (Add / Edit / Delete) -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+            <h3 class="text-base font-extrabold text-slate-800">3. Custom Website Icons (Left Dashboard & Footer)</h3>
+            <form onsubmit="handleAddCustomIcon(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+              <input type="hidden" id="customIconEditId" value="" />
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Label *</label>
+                <input type="text" id="customIconLabel" required placeholder="e.g., WhatsApp" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-emerald-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Icon (FA class, Emoji, or URL) *</label>
+                <input type="text" id="customIconValue" required placeholder="fa-brands fa-whatsapp" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-emerald-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Link URL *</label>
+                <input type="text" id="customIconUrl" required placeholder="https://..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-emerald-500" />
+              </div>
+              <button type="submit" class="py-2 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-sm shadow-sm transition">
+                + Save Icon
+              </button>
+            </form>
+            <div id="adminCustomIconsList" class="space-y-2 pt-2"></div>
+          </div>
+        </div>
+
+        <!-- ADMIN SUB-TAB D: SITE SETTINGS & PROMOTIONS -->
+        <div id="adminSub-settings" class="admin-sub-panel hidden">
+          <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm">
+            <h3 class="text-base font-extrabold text-slate-800 mb-4 flex items-center gap-2">
+              <i class="fa-solid fa-sliders text-emerald-600"></i> Website Settings, Sponsor Contact & Promotions
+            </h3>
+            <form onsubmit="saveAdminSettings(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Website Name</label>
+                <input type="text" id="settingSiteName" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-emerald-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Website Tagline</label>
+                <input type="text" id="settingTagline" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-emerald-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Admin Gmail ID (Used for Login & Sponsor Contact)</label>
+                <input type="email" id="settingAdminEmail" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-emerald-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Admin Phone / WhatsApp (Sponsor Contact)</label>
+                <input type="text" id="settingAdminPhone" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-emerald-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Admin Login Password</label>
+                <input type="text" id="settingAdminPass" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-emerald-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Left Dashboard Sponsor Note</label>
+                <input type="text" id="settingSponsorNote" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-emerald-500" />
+              </div>
+              <div class="md:col-span-2">
+                <label class="block text-xs font-bold text-slate-700 mb-1">Top Promotion Banner Text</label>
+                <input type="text" id="settingPromoText" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-emerald-500" />
+              </div>
+              <div class="flex flex-wrap items-center gap-6 md:col-span-2 pt-1">
+                <label class="inline-flex items-center gap-2 cursor-pointer text-sm font-semibold text-slate-700">
+                  <input type="checkbox" id="settingPromoEnabled" class="w-4 h-4 accent-emerald-600 rounded" />
+                  Show Top Promotion Banner
+                </label>
+                <label class="inline-flex items-center gap-2 cursor-pointer text-sm font-semibold text-slate-700">
+                  <input type="checkbox" id="settingAutoApprove" class="w-4 h-4 accent-emerald-600 rounded" />
+                  Auto-Approve New Seller Plant Listings
+                </label>
+              </div>
+              <div class="md:col-span-2 flex flex-wrap gap-3 pt-2">
+                <button type="submit" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-sm shadow-sm transition">
+                  <i class="fa-solid fa-floppy-disk mr-1"></i> Save All Settings
+                </button>
+                <button type="button" onclick="confirmResetDefaults()" class="px-4 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold rounded-xl text-sm border border-rose-200 transition">
+                  <i class="fa-solid fa-rotate-left mr-1"></i> Reset All to Defaults
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- Footer -->
+      <footer class="pt-8 pb-4 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+        <div>
+          <strong class="siteNameInline text-emerald-800">KisanPlant India</strong> — 100% Free Platform Connecting Indian Farmers & Nurseries to Customers.
+        </div>
+        <div id="footerCustomIcons" class="flex items-center gap-3"></div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- ==================== PLANT DETAIL MODAL ==================== -->
+  <div id="plantModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4" onclick="closePlantModal()">
+    <div class="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl border border-slate-200" onclick="event.stopPropagation()">
+      <div class="relative h-56 bg-emerald-50">
+        <img id="modalPlantImg" src="" alt="Plant" class="w-full h-full object-cover" />
+        <button onclick="closePlantModal()" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 hover:bg-white text-slate-800 font-bold shadow flex items-center justify-center">✕</button>
+        <span id="modalPlantCategory" class="absolute bottom-3 left-3 px-3 py-1 rounded-full bg-emerald-700/90 text-white text-xs font-bold shadow"></span>
+      </div>
+      <div class="p-5 space-y-3">
+        <div class="flex items-start justify-between gap-3">
+          <h3 id="modalPlantName" class="text-xl font-extrabold text-slate-900"></h3>
+          <div id="modalPlantPrice" class="text-xl font-extrabold text-emerald-700 whitespace-nowrap"></div>
+        </div>
+        <p id="modalPlantDesc" class="text-sm text-slate-600"></p>
+        <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-100 space-y-1.5 text-xs">
+          <div class="flex justify-between"><span class="text-slate-500">Nursery / Seller:</span><strong id="modalSellerName" class="text-slate-800"></strong></div>
+          <div class="flex justify-between"><span class="text-slate-500">Role:</span><span id="modalSellerRole" class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold"></span></div>
+          <div class="flex justify-between"><span class="text-slate-500">Location:</span><strong id="modalLocation" class="text-slate-800"></strong></div>
+          <div class="flex justify-between"><span class="text-slate-500">Phone:</span><strong id="modalPhone" class="text-slate-800"></strong></div>
+          <div class="flex justify-between"><span class="text-slate-500">Gmail:</span><strong id="modalGmail" class="text-emerald-700"></strong></div>
+        </div>
+        <div class="flex gap-2.5 pt-2">
+          <a id="modalContactBtn" href="#" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-center font-bold rounded-xl text-sm shadow transition">
+            <i class="fa-solid fa-envelope mr-1"></i> Contact Seller via Gmail
+          </a>
+          <button onclick="closePlantModal()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-sm transition">
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SPONSOR INQUIRY MODAL ==================== -->
+  <div id="sponsorInquiryModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4" onclick="closeSponsorInquiryModal()">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-amber-200 space-y-4" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-amber-950 flex items-center gap-2">
+          <i class="fa-solid fa-bullhorn text-amber-600"></i> Sponsor <span class="siteNameInline">KisanPlant India</span>
+        </h3>
+        <button onclick="closeSponsorInquiryModal()" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+      <p class="text-xs text-slate-600">
+        Connect directly with the Admin to feature your brand, nursery, or agri-products on our website and left dashboard.
+      </p>
+      <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 space-y-1.5 text-xs">
+        <div><strong>Admin Gmail:</strong> <span id="modalSponsorAdminEmail" class="text-amber-900 font-bold"></span></div>
+        <div><strong>Admin Phone / WhatsApp:</strong> <span id="modalSponsorAdminPhone" class="text-emerald-800 font-bold"></span></div>
+      </div>
+      <form onsubmit="sendSponsorInquiryEmail(event)" class="space-y-3">
+        <input type="text" id="inqBrandName" required placeholder="Your Brand / Company Name *" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-amber-500" />
+        <input type="text" id="inqContact" required placeholder="Your Phone or Gmail *" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-amber-500" />
+        <textarea id="inqMessage" rows="2" required placeholder="Tell us about your sponsorship plan..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-amber-500"></textarea>
+        <button type="submit" class="w-full py-2.5 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl text-sm shadow transition">
+          <i class="fa-solid fa-envelope mr-1"></i> Open Gmail to Send Sponsorship Inquiry
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== CUSTOM CONFIRMATION MODAL ==================== -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <h3 id="confirmModalTitle" class="text-lg font-extrabold text-slate-900">Confirm Action</h3>
+      <p id="confirmModalMsg" class="text-sm text-slate-600"></p>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">Cancel</button>
+        <button id="confirmModalOkBtn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST CONTAINER ==================== -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ==================== APPLICATION JAVASCRIPT ==================== -->
+  <script>
+    // =========================================================================
+    // 1. FALLBACK SVG & CURATED PLANT IMAGES
+    // =========================================================================
+    const FALLBACK_PLANT_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+        <rect width="400" height="300" fill="#ecfdf5"/>
+        <circle cx="200" cy="140" r="70" fill="#d1fae5"/>
+        <path d="M200 220 V120 M200 160 C160 150 140 110 170 95 C195 105 200 135 200 160 Z M200 145 C240 135 260 95 230 80 C205 90 200 120 200 145 Z" fill="#059669" stroke="#047857" stroke-width="4" stroke-linecap="round"/>
+        <text x="200" y="260" font-family="sans-serif" font-size="16" font-weight="bold" fill="#065f46" text-anchor="middle">KisanPlant India</text>
+      </svg>
+    `);
+
+    const CATEGORY_IMAGES = {
+      "Fruit Plants": [
+        "https://images.unsplash.com/photo-1553279768-865429fa0078?auto=format&fit=crop&w=600&q=75",
+        "https://images.unsplash.com/photo-1601493700631-2b16ec4b4716?auto=format&fit=crop&w=600&q=75",
+        "https://images.unsplash.com/photo-1528825871115-3581a5387919?auto=format&fit=crop&w=600&q=75",
+        "https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?auto=format&fit=crop&w=600&q=75"
+      ],
+      "Flowering Plants": [
+        "https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=600&q=75",
+        "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=600&q=75",
+        "https://images.unsplash.com/photo-1468327768560-75b778cbb551?auto=format&fit=crop&w=600&q=75",
+        "https://images.unsplash.com/photo-1508610048659-a06b669e3321?auto=format&fit=crop&w=600&q=75"
+      ],
+      "Indoor Plants": [
+        "https://images.unsplash.com/photo-1463936575829-25148e1db1b8?auto=format&fit=crop&w=600&q=75",
+        "https://images.unsplash.com/photo-1485955900006-10f4d324d411?auto=format&fit=crop&w=600&q=75",
+        "https://images.unsplash.com/photo-1509423350716-97f9360b4e09?auto=format&fit=crop&w=600&q=75",
+        "https://images.unsplash.com/photo-1459411552884-841db9b3cc2a?auto=format&fit=crop&w=600&q=75"
+      ],
+      "Medicinal & Herbs": [
+        "https://images.unsplash.com/photo-1515586000433-45406d8e6662?auto=format&fit=crop&w=600&q=75",
+        "https://images.unsplash.com/photo-1509587584298-0f3b3a3a1797?auto=format&fit=crop&w=600&q=75",
+        "https://images.unsplash.com/photo-1596547609652-9cf5d8d76921?auto=format&fit=crop&w=600&q=75"
+      ],
+      "Spices & Plantation": [
+        "https://images.unsplash.com/photo-1599909533730-f9d7e4f2b82a?auto=format&fit=crop&w=600&q=75",
+        "https://images.unsplash.com/photo-1532336414038-cf19250c5757?auto=format&fit=crop&w=600&q=75",
+        "https://images.unsplash.com/photo-1587049352846-4a222e784d38?auto=format&fit=crop&w=600&q=75"
+      ],
+      "Palms & Ornamentals": [
+        "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=600&q=75",
+        "https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?auto=format&fit=crop&w=600&q=75",
+        "https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=600&q=75"
+      ],
+      "Timber & Shade Trees": [
+        "https://images.unsplash.com/photo-1502082553048-f009c37129b9?auto=format&fit=crop&w=600&q=75",
+        "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=600&q=75",
+        "https://images.unsplash.com/photo-1513836279014-a89f7a76ae86?auto=format&fit=crop&w=600&q=75"
+      ],
+      "Vegetable & Kitchen": [
+        "https://images.unsplash.com/photo-1592841200221-a6898f307baa?auto=format&fit=crop&w=600&q=75",
+        "https://images.unsplash.com/photo-1518977676601-b53f82aba655?auto=format&fit=crop&w=600&q=75"
+      ]
+    };
+
+    // =========================================================================
+    // 2. INDIAN CITIES & NURSERIES DATABASE
+    // =========================================================================
+    const INDIAN_CITIES = [
+      { city: "Shivamogga", state: "Karnataka", lat: 13.9299, lng: 75.5681, nursery: "Malnad Agro Nursery", gmail: "malnadnursery@gmail.com", phone: "+91 94480 11223" },
+      { city: "Bengaluru", state: "Karnataka", lat: 12.9716, lng: 77.5946, nursery: "Lalbagh Green Growers", gmail: "lalbaghgrowers@gmail.com", phone: "+91 98450 22334" },
+      { city: "Mysuru", state: "Karnataka", lat: 12.2958, lng: 76.6394, nursery: "Chamundi Heritage Nursery", gmail: "chamundinursery@gmail.com", phone: "+91 98800 33445" },
+      { city: "Pune", state: "Maharashtra", lat: 18.5204, lng: 73.8567, nursery: "Sahyadri Plant Farms", gmail: "sahyadrifarms@gmail.com", phone: "+91 98220 44556" },
+      { city: "Mumbai", state: "Maharashtra", lat: 19.0760, lng: 72.8777, nursery: "Konkan Fruit & Flora", gmail: "konkanflora@gmail.com", phone: "+91 98200 55667" },
+      { city: "Kochi", state: "Kerala", lat: 9.9312, lng: 76.2673, nursery: "Malabar Spice & Saplings", gmail: "malabarspices@gmail.com", phone: "+91 94470 66778" },
+      { city: "Chennai", state: "Tamil Nadu", lat: 13.0827, lng: 80.2707, nursery: "Coromandel Botanicals", gmail: "coromandelplants@gmail.com", phone: "+91 98400 77889" },
+      { city: "Coimbatore", state: "Tamil Nadu", lat: 11.0168, lng: 76.9558, nursery: "Nilgiri Eco Nursery", gmail: "nilgirieco@gmail.com", phone: "+91 98422 88990" },
+      { city: "Rajahmundry", state: "Andhra Pradesh", lat: 17.0005, lng: 81.8040, nursery: "Kadiyam Royal Nurseries", gmail: "kadiyamroyal@gmail.com", phone: "+91 98480 99001" },
+      { city: "Hyderabad", state: "Telangana", lat: 17.3850, lng: 78.4867, nursery: "Deccan Kisan Nursery", gmail: "deccankisan@gmail.com", phone: "+91 98490 10112" },
+      { city: "Ahmedabad", state: "Gujarat", lat: 23.0225, lng: 72.5714, nursery: "Sabarmati Green Hub", gmail: "sabarmatigreen@gmail.com", phone: "+91 98250 11223" },
+      { city: "Jaipur", state: "Rajasthan", lat: 26.9124, lng: 75.7873, nursery: "Aravalli Desert & Flora", gmail: "aravalliflora@gmail.com", phone: "+91 98290 22334" },
+      { city: "Lucknow", state: "Uttar Pradesh", lat: 26.8467, lng: 80.9462, nursery: "Malihabad Mango & Plants", gmail: "malihabadplants@gmail.com", phone: "+91 94150 33445" },
+      { city: "Kolkata", state: "West Bengal", lat: 22.5726, lng: 88.3639, nursery: "Bengal Hooghly Nursery", gmail: "hooghlynursery@gmail.com", phone: "+91 98300 44556" },
+      { city: "Ludhiana", state: "Punjab", lat: 30.9010, lng: 75.8573, nursery: "Punjab Agri Saplings", gmail: "punjabagrisaplings@gmail.com", phone: "+91 98140 55667" },
+      { city: "Guwahati", state: "Assam", lat: 26.1445, lng: 91.7362, nursery: "Brahmaputra Tea & Flora", gmail: "brahmaputraflora@gmail.com", phone: "+91 94350 66778" }
+    ];
+
+    // =========================================================================
+    // 3. GENERATE 100 AUTHENTIC INDIAN PLANTS
+    // =========================================================================
+    function generate100DefaultPlants() {
+      const catalog = [
+        // Fruit Plants (18)
+        ["Alphonso Mango (Grafted)", "Fruit Plants", 180],
+        ["Kesar Mango Sapling", "Fruit Plants", 160],
+        ["Banganapalli Mango", "Fruit Plants", 150],
+        ["Dwarf Green Coconut", "Fruit Plants", 220],
+        ["Red Banana Tissue Culture", "Fruit Plants", 95],
+        ["Allahabad Safeda Guava", "Fruit Plants", 110],
+        ["Taiwan Pink Guava", "Fruit Plants", 130],
+        ["Bhagwa Pomegranate", "Fruit Plants", 120],
+        ["Kalipatti Chikoo (Sapota)", "Fruit Plants", 140],
+        ["Vietnam Super Early Jackfruit", "Fruit Plants", 190],
+        ["Kagzi Lemon (Baramasi)", "Fruit Plants", 90],
+        ["Nagpur Orange Sapling", "Fruit Plants", 150],
+        ["Custard Apple (Sitaphal)", "Fruit Plants", 115],
+        ["Red Lady Papaya", "Fruit Plants", 65],
+        ["Sweet Tamarind Grafted", "Fruit Plants", 160],
+        ["Amla (Indian Gooseberry)", "Fruit Plants", 110],
+        ["Dragon Fruit (Red Flesh)", "Fruit Plants", 140],
+        ["Poona Fig (Anjeer)", "Fruit Plants", 155],
+
+        // Flowering Plants (16)
+        ["Mysore Jasmine (Mallige)", "Flowering Plants", 75],
+        ["Desi Red Rose", "Flowering Plants", 85],
+        ["Kashmiri Pink Rose", "Flowering Plants", 110],
+        ["Red Hibiscus (Dasavala)", "Flowering Plants", 70],
+        ["Yellow Hibiscus", "Flowering Plants", 80],
+        ["Bougainvillea Magenta", "Flowering Plants", 95],
+        ["African Marigold (Orange)", "Flowering Plants", 45],
+        ["Mogra (Arabian Jasmine)", "Flowering Plants", 80],
+        ["Night Queen (Raat Ki Rani)", "Flowering Plants", 90],
+        ["Parijat (Harshringar)", "Flowering Plants", 110],
+        ["Aparajita (Blue Butterfly Pea)", "Flowering Plants", 60],
+        ["Plumeria (Champa White)", "Flowering Plants", 130],
+        ["Ixora Red Dwarf", "Flowering Plants", 85],
+        ["Adenium Desert Rose", "Flowering Plants", 210],
+        ["Madhumalti (Rangoon Creeper)", "Flowering Plants", 95],
+        ["Kanakambara (Crossandra)", "Flowering Plants", 65],
+
+        // Indoor Plants (14)
+        ["Golden Money Plant (Pothos)", "Indoor Plants", 90],
+        ["Snake Plant (Sansevieria)", "Indoor Plants", 160],
+        ["Peace Lily (Spathiphyllum)", "Indoor Plants", 220],
+        ["Areca Palm Indoor", "Indoor Plants", 250],
+        ["ZZ Plant (Zamioculcas)", "Indoor Plants", 280],
+        ["Spider Plant (Chlorophytum)", "Indoor Plants", 110],
+        ["Rubber Plant Burgundy", "Indoor Plants", 240],
+        ["Monstera Deliciosa", "Indoor Plants", 350],
+        ["Jade Plant (Crassula Ovata)", "Indoor Plants", 130],
+        ["Lucky Bamboo (3-Layer)", "Indoor Plants", 190],
+        ["Aglaonema Lipstick", "Indoor Plants", 260],
+        ["Syngonium Pink", "Indoor Plants", 120],
+        ["Boston Fern", "Indoor Plants", 140],
+        ["Fiddle Leaf Fig", "Indoor Plants", 320],
+
+        // Medicinal & Herbs (14)
+        ["Krishna Tulsi (Holy Basil)", "Medicinal & Herbs", 45],
+        ["Rama Tulsi", "Medicinal & Herbs", 40],
+        ["Aloe Vera Organic", "Medicinal & Herbs", 60],
+        ["Ashwagandha Sapling", "Medicinal & Herbs", 85],
+        ["Brahmi (Bacopa Monnieri)", "Medicinal & Herbs", 70],
+        ["Giloy (Amrutballi)", "Medicinal & Herbs", 75],
+        ["Insulin Plant (Costus Igneus)", "Medicinal & Herbs", 110],
+        ["Stevia Sweet Leaf", "Medicinal & Herbs", 95],
+        ["Lemongrass Clump", "Medicinal & Herbs", 65],
+        ["Pudina (Indian Mint)", "Medicinal & Herbs", 40],
+        ["Ajwain (Indian Borage)", "Medicinal & Herbs", 55],
+        ["Shatavari Medicinal", "Medicinal & Herbs", 120],
+        ["Neem Tree Sapling", "Medicinal & Herbs", 60],
+        ["Bael (Bilva Patra)", "Medicinal & Herbs", 90],
+
+        // Spices & Plantation (12)
+        ["Areca Nut (Mangala Variety)", "Spices & Plantation", 65],
+        ["Black Pepper (Panniyur-1)", "Spices & Plantation", 85],
+        ["Green Cardamom (Elachi)", "Spices & Plantation", 120],
+        ["Sweet Curry Leaf (Kadi Patta)", "Spices & Plantation", 55],
+        ["Clove (Lavang) Sapling", "Spices & Plantation", 150],
+        ["Nutmeg (Jaiphal) Grafted", "Spices & Plantation", 240],
+        ["Cinnamon (Dalchini)", "Spices & Plantation", 130],
+        ["Arabica Coffee Sapling", "Spices & Plantation", 95],
+        ["Allspice (Sarvasugandhi)", "Spices & Plantation", 140],
+        ["Betel Leaf (Paan Creeper)", "Spices & Plantation", 75],
+        ["Bay Leaf (Tej Patta)", "Spices & Plantation", 110],
+        ["Vanilla Orchid Vine", "Spices & Plantation", 160],
+
+        // Palms & Ornamentals (10)
+        ["Foxtail Palm", "Palms & Ornamentals", 260],
+        ["Bottle Palm", "Palms & Ornamentals", 280],
+        ["Traveler's Palm", "Palms & Ornamentals", 320],
+        ["Cycas Revoluta (Sago Palm)", "Palms & Ornamentals", 350],
+        ["Christmas Tree (Araucaria)", "Palms & Ornamentals", 220],
+        ["Thuja Morpankhi", "Palms & Ornamentals", 120],
+        ["Croton Petra", "Palms & Ornamentals", 110],
+        ["Dracaena Song of India", "Palms & Ornamentals", 140],
+        ["Ficus Bonsai Starter", "Palms & Ornamentals", 380],
+        ["Golden Duranta Hedge", "Palms & Ornamentals", 45],
+
+        // Timber & Shade Trees (10)
+        ["Mysore Sandalwood (Srigandha)", "Timber & Shade Trees", 150],
+        ["Malabar Neem (Melia Dubia)", "Timber & Shade Trees", 75],
+        ["Nilambur Teak (Tissue Culture)", "Timber & Shade Trees", 90],
+        ["Red Sanders (Rakta Chandana)", "Timber & Shade Trees", 140],
+        ["Mahogany Timber Sapling", "Timber & Shade Trees", 85],
+        ["Green Bamboo (Bheema)", "Timber & Shade Trees", 110],
+        ["Ashoka Tree (Polyalthia)", "Timber & Shade Trees", 95],
+        ["Gulmohar (Royal Poinciana)", "Timber & Shade Trees", 80],
+        ["Peepal Tree Sapling", "Timber & Shade Trees", 70],
+        ["Banyan Tree (Vata Vriksha)", "Timber & Shade Trees", 85],
+
+        // Vegetable & Kitchen (6)
+        ["Desi Cherry Tomato Sapling", "Vegetable & Kitchen", 35],
+        ["Guntur Red Chilli Sapling", "Vegetable & Kitchen", 30],
+        ["Purple Brinjal (Vangi) Sapling", "Vegetable & Kitchen", 35],
+        ["Moringa (Drumstick PKM-1)", "Vegetable & Kitchen", 70],
+        ["Organic Ginger Rhizome Plant", "Vegetable & Kitchen", 60],
+        ["Haldi (Turmeric) Sapling", "Vegetable & Kitchen", 55]
+      ];
+
+      const roles = ["Nursery Owner", "Nursery Worker", "Farmer / Customer"];
+      return catalog.map((item, idx) => {
+        const [name, category, price] = item;
+        const loc = INDIAN_CITIES[idx % INDIAN_CITIES.length];
+        const catImgs = CATEGORY_IMAGES[category] || CATEGORY_IMAGES["Indoor Plants"];
+        return {
+          id: idx + 1,
+          name,
+          category,
+          price,
+          sellerRole: roles[idx % roles.length],
+          nurseryName: loc.nursery,
+          city: loc.city,
+          state: loc.state,
+          lat: loc.lat,
+          lng: loc.lng,
+          phone: loc.phone,
+          gmail: loc.gmail,
+          description: `Healthy, well-rooted ${name} grown at ${loc.nursery} in ${loc.city}, ${loc.state}. Direct from grower with zero middleman fees.`,
+          image: catImgs[idx % catImgs.length],
+          status: "approved"
+        };
+      });
+    }
+
+    // =========================================================================
+    // 4. DEFAULT SPONSORS, ICONS & SETTINGS
+    // =========================================================================
+    const DEFAULT_SPONSORS = [
+      {
+        id: 101,
+        name: "Bharat Bio-Fertilizers",
+        tier: "Gold Sponsor",
+        tagline: "100% Organic Vermicompost & Neem Cake for Indian Farmers",
+        link: "https://example.com",
+        logo: "fa-solid fa-leaf"
+      },
+      {
+        id: 102,
+        name: "KisanDrip Irrigation",
+        tier: "Silver Sponsor",
+        tagline: "Smart Drip Kits for Nurseries & Orchards — Save 60% Water",
+        link: "https://example.com",
+        logo: "fa-solid fa-droplet"
+      },
+      {
+        id: 103,
+        name: "Sahyadri Agri Tools",
+        tier: "Official Partner",
+        tagline: "Durable Grafting Knives, Pruners & Grow Bags Direct",
+        link: "https://example.com",
+        logo: "fa-solid fa-tractor"
+      }
+    ];
+
+    const DEFAULT_ICONS = {
+      brandLogo: "fa-solid fa-seedling",
+      nav: {
+        shop: "fa-solid fa-store",
+        pricelist: "fa-solid fa-list-check",
+        map: "fa-solid fa-map-location-dot",
+        sell: "fa-solid fa-circle-plus",
+        sponsors: "fa-solid fa-handshake",
+        login: "fa-solid fa-user-circle",
+        admin: "fa-solid fa-shield-halved"
+      },
+      categories: {
+        "All": "fa-solid fa-border-all",
+        "Fruit Plants": "fa-solid fa-apple-whole",
+        "Flowering Plants": "fa-solid fa-fan",
+        "Indoor Plants": "fa-solid fa-house-chimney-window",
+        "Medicinal & Herbs": "fa-solid fa-mortar-pestle",
+        "Spices & Plantation": "fa-solid fa-pepper-hot",
+        "Palms & Ornamentals": "fa-solid fa-tree",
+        "Timber & Shade Trees": "fa-solid fa-mountain-sun",
+        "Vegetable & Kitchen": "fa-solid fa-carrot"
+      },
+      custom: [
+        { id: 1, label: "WhatsApp", icon: "fa-brands fa-whatsapp", url: "https://wa.me/919876543210" },
+        { id: 2, label: "YouTube", icon: "fa-brands fa-youtube", url: "https://youtube.com" },
+        { id: 3, label: "Instagram", icon: "fa-brands fa-instagram", url: "https://instagram.com" },
+        { id: 4, label: "Helpline", icon: "fa-solid fa-headset", url: "mailto:admin@kisanplant.com" }
+      ]
+    };
+
+    const DEFAULT_SETTINGS = {
+      siteName: "KisanPlant India",
+      tagline: "100% Free • Farmers to You",
+      adminEmail: "admin@kisanplant.com",
+      adminPhone: "+91 98765 43210",
+      adminPass: "admin123",
+      sponsorNote: "Promote your agri-brand, seeds, tools, or nursery directly to farmers & plant lovers.",
+      promoText: "🌱 100% Free Direct-from-Farmer Plant Marketplace! Zero Commission Across India.",
+      promoEnabled: true,
+      autoApprove: false
+    };
+
+    const ICON_PICKER_PRESETS = [
+      "fa-solid fa-seedling", "fa-solid fa-leaf", "fa-solid fa-tree", "fa-solid fa-tractor",
+      "fa-solid fa-store", "fa-solid fa-map-location-dot", "fa-solid fa-handshake", "fa-solid fa-sun",
+      "fa-solid fa-droplet", "fa-solid fa-apple-whole", "fa-solid fa-carrot", "fa-solid fa-pepper-hot",
+      "fa-brands fa-whatsapp", "fa-brands fa-youtube", "fa-brands fa-instagram", "fa-brands fa-facebook",
+      "🌿", "🌱", "🌴", "🥭", "🌺", "🌾", "🚜", "🤝"
+    ];
+
+    // =========================================================================
+    // 5. STATE & LOCALSTORAGE
+    // =========================================================================
+    const KEYS = {
+      PLANTS: "kp_v2_plants",
+      SPONSORS: "kp_v2_sponsors",
+      ICONS: "kp_v2_icons",
+      SETTINGS: "kp_v2_settings",
+      SESSION: "kp_v2_session"
+    };
+
+    let plants = [];
+    let sponsors = [];
+    let siteIcons = JSON.parse(JSON.stringify(DEFAULT_ICONS));
+    let settings = { ...DEFAULT_SETTINGS };
+    let currentUser = null;
+
+    let currentShopCategory = "All";
+    let currentShopView = "grid";
+    let uploadedPlantImgData = "";
+    let uploadedSponsorLogoData = "";
+
+    let mapInstance = null;
+    let markersLayer = null;
+    let userLocationMarker = null;
+
+    function loadState() {
+      try {
+        const sp = localStorage.getItem(KEYS.PLANTS);
+        plants = sp ? JSON.parse(sp) : generate100DefaultPlants();
+        if (!sp) savePlants();
+
+        const ss = localStorage.getItem(KEYS.SPONSORS);
+        sponsors = ss ? JSON.parse(ss) : JSON.parse(JSON.stringify(DEFAULT_SPONSORS));
+
+        const si = localStorage.getItem(KEYS.ICONS);
+        siteIcons = si ? JSON.parse(si) : JSON.parse(JSON.stringify(DEFAULT_ICONS));
+
+        const st = localStorage.getItem(KEYS.SETTINGS);
+        settings = st ? { ...DEFAULT_SETTINGS, ...JSON.parse(st) } : { ...DEFAULT_SETTINGS };
+
+        const sess = localStorage.getItem(KEYS.SESSION);
+        currentUser = sess ? JSON.parse(sess) : null;
+      } catch (err) {
+        console.error("Load error:", err);
+        plants = generate100DefaultPlants();
+      }
+    }
+
+    function savePlants() {
+      try { localStorage.setItem(KEYS.PLANTS, JSON.stringify(plants)); }
+      catch (e) { showToast("Storage limit reached. Use an image URL instead of large photos.", "error"); }
+    }
+    function saveSponsors() { localStorage.setItem(KEYS.SPONSORS, JSON.stringify(sponsors)); }
+    function saveIcons() { localStorage.setItem(KEYS.ICONS, JSON.stringify(siteIcons)); }
+    function saveSettings() { localStorage.setItem(KEYS.SETTINGS, JSON.stringify(settings)); }
+    function saveSession() {
+      if (currentUser) localStorage.setItem(KEYS.SESSION, JSON.stringify(currentUser));
+      else localStorage.removeItem(KEYS.SESSION);
+    }
+
+    // Helper: Render FontAwesome class, Image URL, or Emoji cleanly
+    function renderIconHtml(val, extraClass = "") {
+      if (!val) return `<i class="fa-solid fa-leaf ${extraClass}"></i>`;
+      const trimmed = val.trim();
+      if (trimmed.startsWith("http://") || trimmed.startsWith("https://") || trimmed.startsWith("data:image")) {
+        return `<img src="${trimmed}" alt="icon" class="w-5 h-5 object-contain rounded ${extraClass}" onerror="this.style.display='none'" />`;
+      }
+      if (trimmed.startsWith("fa-")) {
+        return `<i class="${trimmed} ${extraClass}"></i>`;
+      }
+      return `<span class="${extraClass}">${trimmed}</span>`;
+    }
+
+    // =========================================================================
+    // 6. UI HELPERS (SIDEBAR, TABS, TOAST, MODALS)
+    // =========================================================================
+    function toggleMobileSidebar(force) {
+      const sidebar = document.getElementById("leftSidebar");
+      const backdrop = document.getElementById("sidebarBackdrop");
+      const isOpen = !sidebar.classList.contains("-translate-x-full");
+      const shouldOpen = force !== undefined ? force : !isOpen;
+      if (shouldOpen) {
+        sidebar.classList.remove("-translate-x-full");
+        backdrop.classList.remove("hidden");
+      } else {
+        sidebar.classList.add("-translate-x-full");
+        backdrop.classList.add("hidden");
+      }
+    }
+
+    function showToast(msg, type = "success") {
+      const container = document.getElementById("toastContainer");
+      const el = document.createElement("div");
+      const bg = type === "error" ? "bg-rose-600" : type === "info" ? "bg-slate-800" : "bg-emerald-700";
+      el.className = `${bg} text-white px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-semibold pointer-events-auto transition-opacity duration-300`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => { el.style.opacity = "0"; setTimeout(() => el.remove(), 300); }, 3000);
+    }
+
+    let confirmActionCallback = null;
+    function openConfirmModal(title, msg, onOk) {
+      document.getElementById("confirmModalTitle").textContent = title;
+      document.getElementById("confirmModalMsg").textContent = msg;
+      confirmActionCallback = onOk;
+      const m = document.getElementById("confirmModal");
+      m.classList.remove("hidden"); m.classList.add("flex");
+    }
+    function closeConfirmModal() {
+      const m = document.getElementById("confirmModal");
+      m.classList.add("hidden"); m.classList.remove("flex");
+      confirmActionCallback = null;
+    }
+    document.getElementById("confirmModalOkBtn").addEventListener("click", () => {
+      if (confirmActionCallback) confirmActionCallback();
+      closeConfirmModal();
+    });
+
+    function applyAllDynamicUI() {
+      // Site Name & Tagline
+      document.title = `${settings.siteName} — ${settings.tagline}`;
+      document.getElementById("sidebarSiteName").textContent = settings.siteName;
+      document.getElementById("mobileSiteName").textContent = settings.siteName;
+      document.getElementById("sidebarTagline").textContent = settings.tagline;
+      document.querySelectorAll(".siteNameInline").forEach(el => el.textContent = settings.siteName);
+
+      // Left Dashboard Sponsor Contact
+      document.getElementById("sidebarAdminGmail").textContent = settings.adminEmail;
+      document.getElementById("sidebarAdminPhone").textContent = settings.adminPhone;
+      document.getElementById("sidebarSponsorNote").textContent = settings.sponsorNote;
+      document.getElementById("modalSponsorAdminEmail").textContent = settings.adminEmail;
+      document.getElementById("modalSponsorAdminPhone").textContent = settings.adminPhone;
+
+      // Promo Banner
+      const pb = document.getElementById("promoBanner");
+      document.getElementById("promoBannerText").textContent = settings.promoText;
+      if (settings.promoEnabled && settings.promoText.trim()) pb.classList.remove("hidden");
+      else pb.classList.add("hidden");
+
+      // Brand & Nav Icons
+      document.getElementById("sidebarBrandIcon").innerHTML = renderIconHtml(siteIcons.brandLogo);
+      document.getElementById("mobileBrandIcon").innerHTML = renderIconHtml(siteIcons.brandLogo);
+      Object.keys(siteIcons.nav).forEach(key => {
+        const el = document.getElementById(`navIcon-${key}`);
+        if (el) el.innerHTML = renderIconHtml(siteIcons.nav[key]);
+      });
+
+      // Custom Quick Icons in Left Dashboard & Footer
+      const sideCustom = document.getElementById("sidebarCustomIcons");
+      const footCustom = document.getElementById("footerCustomIcons");
+      sideCustom.innerHTML = siteIcons.custom.map(ic => `
+        <a href="${ic.url}" target="_blank" rel="noopener" title="${ic.label}" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-emerald-100 text-slate-700 hover:text-emerald-800 text-xs font-semibold transition">
+          ${renderIconHtml(ic.icon)}
+          <span>${ic.label}</span>
+        </a>
+      `).join("");
+      footCustom.innerHTML = siteIcons.custom.map(ic => `
+        <a href="${ic.url}" target="_blank" rel="noopener" title="${ic.label}" class="text-slate-500 hover:text-emerald-700 text-sm transition">
+          ${renderIconHtml(ic.icon)}
+        </a>
+      `).join("");
+
+      // Sync Admin Settings Form
+      document.getElementById("settingSiteName").value = settings.siteName;
+      document.getElementById("settingTagline").value = settings.tagline;
+      document.getElementById("settingAdminEmail").value = settings.adminEmail;
+      document.getElementById("settingAdminPhone").value = settings.adminPhone;
+      document.getElementById("settingAdminPass").value = settings.adminPass;
+      document.getElementById("settingSponsorNote").value = settings.sponsorNote;
+      document.getElementById("settingPromoText").value = settings.promoText;
+      document.getElementById("settingPromoEnabled").checked = settings.promoEnabled;
+      document.getElementById("settingAutoApprove").checked = settings.autoApprove;
+
+      renderSponsorsEverywhere();
+      renderCategoryPills();
+    }
+
+    function updateAuthUI() {
+      const userCard = document.getElementById("sidebarUserCard");
+      const adminNav = document.getElementById("nav-admin");
+      const loginLabel = document.getElementById("navLoginLabel");
+
+      if (currentUser) {
+        userCard.classList.remove("hidden");
+        userCard.classList.add("flex");
+        document.getElementById("sidebarUserName").textContent = currentUser.name;
+        document.getElementById("sidebarUserRole").textContent = currentUser.isAdmin ? "🛡️ Administrator" : currentUser.role;
+        loginLabel.textContent = "Switch Account";
+
+        if (currentUser.isAdmin) {
+          adminNav.classList.remove("hidden");
+          adminNav.classList.add("flex");
+        } else {
+          adminNav.classList.add("hidden");
+          adminNav.classList.remove("flex");
+        }
+      } else {
+        userCard.classList.add("hidden");
+        userCard.classList.remove("flex");
+        adminNav.classList.add("hidden");
+        adminNav.classList.remove("flex");
+        loginLabel.textContent = "Login / Account";
+      }
+      updatePendingBadge();
+    }
+
+    function updatePendingBadge() {
+      const count = plants.filter(p => p.status === "pending").length;
+      const badge = document.getElementById("pendingBadgeCount");
+      if (count > 0) { badge.textContent = count; badge.classList.remove("hidden"); }
+      else badge.classList.add("hidden");
+    }
+
+    function switchTab(tabName) {
+      toggleMobileSidebar(false);
+
+      if (tabName === "admin" && (!currentUser || !currentUser.isAdmin)) {
+        showToast("Admin access required. Please login as Admin.", "error");
+        switchTab("login");
+        switchLoginMode("admin");
+        return;
+      }
+
+      // Special shortcut: "pricelist" opens Shop tab directly in Table View
+      let actualTab = tabName;
+      if (tabName === "pricelist") {
+        actualTab = "shop";
+        currentShopView = "table";
+      } else if (tabName === "shop") {
+        currentShopView = "grid";
+      }
+
+      document.querySelectorAll(".tab-section").forEach(s => s.classList.add("hidden"));
+      document.getElementById(`tab-${actualTab}`).classList.remove("hidden");
+
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        if (btn.id !== "nav-admin") {
+          btn.classList.remove("bg-emerald-600", "text-white", "shadow-sm");
+          btn.classList.add("text-slate-700");
+        }
+      });
+
+      const activeNav = document.getElementById(`nav-${tabName}`);
+      if (activeNav && tabName !== "admin") {
+        activeNav.classList.remove("text-slate-700");
+        activeNav.classList.add("bg-emerald-600", "text-white", "shadow-sm");
+      }
+
+      if (actualTab === "shop") setShopView(currentShopView);
+      if (actualTab === "map") initOrRefreshMap();
+      if (actualTab === "admin") renderAdminPanel();
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // =========================================================================
+    // 7. SPONSORS RENDERING & INQUIRY
+    // =========================================================================
+    function renderSponsorsEverywhere() {
+      // 1. Sidebar Mini Spotlight
+      const sideSpot = document.getElementById("sidebarSponsorSpotlight");
+      if (sponsors.length === 0) {
+        sideSpot.innerHTML = `<p class="text-[11px] text-slate-400">No active sponsors yet.</p>`;
+      } else {
+        sideSpot.innerHTML = sponsors.slice(0, 3).map(sp => `
+          <a href="${sp.link || '#'}" target="_blank" rel="noopener" class="flex items-center gap-2.5 p-2 rounded-xl bg-slate-50 hover:bg-amber-50 border border-slate-100 hover:border-amber-200 transition">
+            <div class="w-8 h-8 rounded-lg bg-white border border-amber-200 text-amber-600 flex items-center justify-center shrink-0 overflow-hidden">
+              ${renderIconHtml(sp.logo)}
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-slate-800 truncate">${sp.name}</div>
+              <div class="text-[10px] font-semibold text-amber-700 truncate">${sp.tier}</div>
+            </div>
+          </a>
+        `).join("");
+      }
+
+      // 2. Shop Featured Strip
+      const shopStrip = document.getElementById("shopSponsorsStrip");
+      const shopList = document.getElementById("shopSponsorsList");
+      if (sponsors.length === 0) {
+        shopStrip.classList.add("hidden");
+      } else {
+        shopStrip.classList.remove("hidden");
+        shopList.innerHTML = sponsors.map(sp => `
+          <a href="${sp.link || '#'}" target="_blank" rel="noopener" class="flex items-center gap-3 p-3 rounded-xl bg-white border border-amber-200/80 hover:shadow-md transition">
+            <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg shrink-0 overflow-hidden">
+              ${renderIconHtml(sp.logo)}
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="font-extrabold text-slate-900 text-xs truncate">${sp.name}</span>
+                <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[9px] font-bold shrink-0">${sp.tier}</span>
+              </div>
+              <p class="text-[11px] text-slate-500 truncate mt-0.5">${sp.tagline}</p>
+            </div>
+          </a>
+        `).join("");
+      }
+
+      // 3. Dedicated Sponsors Page
+      const pageGrid = document.getElementById("sponsorsPageGrid");
+      if (sponsors.length === 0) {
+        pageGrid.innerHTML = `<div class="col-span-full text-center py-10 text-slate-500">No sponsors added yet. Contact Admin to become our first sponsor!</div>`;
+      } else {
+        pageGrid.innerHTML = sponsors.map(sp => `
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between space-y-4">
+            <div class="flex items-start gap-3.5">
+              <div class="w-14 h-14 rounded-2xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center text-2xl shrink-0 overflow-hidden">
+                ${renderIconHtml(sp.logo)}
+              </div>
+              <div>
+                <span class="inline-block px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-extrabold mb-1">${sp.tier}</span>
+                <h3 class="font-extrabold text-slate-900 text-base">${sp.name}</h3>
+                <p class="text-xs text-slate-600 mt-1">${sp.tagline}</p>
+              </div>
+            </div>
+            <a href="${sp.link || '#'}" target="_blank" rel="noopener" class="w-full py-2 text-center rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold text-xs transition">
+              Visit Sponsor →
+            </a>
+          </div>
+        `).join("");
+      }
+    }
+
+    function openSponsorInquiryModal() {
+      const m = document.getElementById("sponsorInquiryModal");
+      m.classList.remove("hidden"); m.classList.add("flex");
+    }
+    function closeSponsorInquiryModal() {
+      const m = document.getElementById("sponsorInquiryModal");
+      m.classList.add("hidden"); m.classList.remove("flex");
+    }
+    function sendSponsorInquiryEmail(e) {
+      e.preventDefault();
+      const brand = document.getElementById("inqBrandName").value.trim();
+      const contact = document.getElementById("inqContact").value.trim();
+      const msg = document.getElementById("inqMessage").value.trim();
+      const subject = encodeURIComponent(`Sponsorship Inquiry for ${settings.siteName} — ${brand}`);
+      const body = encodeURIComponent(`Hello Admin,\n\nBrand/Company: ${brand}\nContact: ${contact}\n\nMessage:\n${msg}\n\nSent via ${settings.siteName}`);
+      window.location.href = `mailto:${settings.adminEmail}?subject=${subject}&body=${body}`;
+      closeSponsorInquiryModal();
+      showToast("Opening Gmail to send your sponsorship inquiry!", "success");
+    }
+
+    // =========================================================================
+    // 8. SHOP & ALL PRICE LIST
+    // =========================================================================
+    function renderCategoryPills() {
+      const categories = Object.keys(siteIcons.categories);
+      document.getElementById("categoryPills").innerHTML = categories.map(cat => {
+        const active = cat === currentShopCategory;
+        return `
+          <button onclick="selectCategory('${cat}')" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${
+            active ? "bg-emerald-600 text-white shadow-sm" : "bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700"
+          }">
+            ${renderIconHtml(siteIcons.categories[cat])}
+            <span>${cat}</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function selectCategory(cat) {
+      currentShopCategory = cat;
+      renderCategoryPills();
+      renderShop();
+    }
+
+    function setShopView(view) {
+      currentShopView = view;
+      const gBtn = document.getElementById("viewGridBtn");
+      const tBtn = document.getElementById("viewTableBtn");
+      const gView = document.getElementById("shopGridView");
+      const tView = document.getElementById("shopTableView");
+
+      if (view === "grid") {
+        gBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-emerald-700 shadow-sm transition";
+        tBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition";
+        gView.classList.remove("hidden"); tView.classList.add("hidden");
+      } else {
+        tBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-emerald-700 shadow-sm transition";
+        gBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition";
+        tView.classList.remove("hidden"); gView.classList.add("hidden");
+      }
+      renderShop();
+    }
+
+    function renderShop() {
+      const q = (document.getElementById("shopSearchInput").value || "").toLowerCase().trim();
+      const sort = document.getElementById("shopSortSelect").value;
+      let list = plants.filter(p => p.status === "approved");
+
+      if (currentShopCategory !== "All") list = list.filter(p => p.category === currentShopCategory);
+      if (q) {
+        list = list.filter(p =>
+          p.name.toLowerCase().includes(q) ||
+          p.city.toLowerCase().includes(q) ||
+          p.state.toLowerCase().includes(q) ||
+          p.nurseryName.toLowerCase().includes(q) ||
+          p.category.toLowerCase().includes(q)
+        );
+      }
+
+      if (sort === "price-asc") list.sort((a, b) => a.price - b.price);
+      else if (sort === "price-desc") list.sort((a, b) => b.price - a.price);
+      else if (sort === "name-asc") list.sort((a, b) => a.name.localeCompare(b.name));
+
+      document.getElementById("shopResultCount").textContent = `Showing ${list.length} plant${list.length !== 1 ? "s" : ""}`;
+
+      if (currentShopView === "grid") {
+        const grid = document.getElementById("shopGridView");
+        if (!list.length) {
+          grid.innerHTML = `<div class="col-span-full text-center py-12 text-slate-500 font-medium">No plants matched your search.</div>`;
+          return;
+        }
+        grid.innerHTML = list.map(p => `
+          <div onclick="openPlantModal(${p.id})" class="group bg-white rounded-2xl border border-slate-200/90 overflow-hidden shadow-sm hover:shadow-md hover:border-emerald-300 transition cursor-pointer flex flex-col">
+            <div class="relative h-44 bg-emerald-50 overflow-hidden">
+              <img src="${p.image}" alt="${p.name}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_PLANT_SVG}';" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+              <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-white/90 text-emerald-800 text-[10px] font-bold shadow-sm">${p.category}</span>
+              <span class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-emerald-700 text-white text-xs font-extrabold shadow">₹${p.price}</span>
+            </div>
+            <div class="p-4 flex-1 flex flex-col justify-between space-y-2">
+              <div>
+                <h3 class="font-bold text-slate-900 text-sm line-clamp-1 group-hover:text-emerald-700 transition">${p.name}</h3>
+                <p class="text-xs text-slate-500 mt-0.5 line-clamp-1"><i class="fa-solid fa-house-chimney text-emerald-600 mr-1"></i>${p.nurseryName}</p>
+              </div>
+              <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-[11px]">
+                <span class="text-slate-600 font-medium"><i class="fa-solid fa-location-dot text-rose-500 mr-1"></i>${p.city}, ${p.state}</span>
+                <span class="text-emerald-700 font-bold">Details →</span>
+              </div>
+            </div>
+          </div>
+        `).join("");
+      } else {
+        const tbody = document.getElementById("shopTableBody");
+        if (!list.length) {
+          tbody.innerHTML = `<tr><td colspan="7" class="text-center py-8 text-slate-500">No plants matched your search.</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = list.map((p, i) => `
+          <tr class="hover:bg-emerald-50/50 transition">
+            <td class="py-3 px-4 text-xs text-slate-400 font-semibold">${i + 1}</td>
+            <td class="py-3 px-4">
+              <div class="flex items-center gap-3">
+                <img src="${p.image}" alt="${p.name}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_PLANT_SVG}';" class="w-10 h-10 rounded-lg object-cover border border-slate-200 shrink-0" />
+                <span class="font-bold text-slate-800">${p.name}</span>
+              </div>
+            </td>
+            <td class="py-3 px-4 text-xs text-slate-600">${p.category}</td>
+            <td class="py-3 px-4 font-extrabold text-emerald-700">₹${p.price}</td>
+            <td class="py-3 px-4 text-xs">
+              <div class="font-semibold text-slate-800">${p.nurseryName}</div>
+              <div class="text-[11px] text-slate-500">${p.sellerRole}</div>
+            </td>
+            <td class="py-3 px-4 text-xs text-slate-600">${p.city}, ${p.state}</td>
+            <td class="py-3 px-4 text-right">
+              <button onclick="openPlantModal(${p.id})" class="px-3 py-1.5 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-bold rounded-lg text-xs transition">
+                View / Buy
+              </button>
+            </td>
+          </tr>
+        `).join("");
+      }
+    }
+
+    function openPlantModal(id) {
+      const p = plants.find(x => x.id === id);
+      if (!p) return;
+      const img = document.getElementById("modalPlantImg");
+      img.src = p.image;
+      img.onerror = () => { img.src = FALLBACK_PLANT_SVG; };
+      document.getElementById("modalPlantCategory").textContent = p.category;
+      document.getElementById("modalPlantName").textContent = p.name;
+      document.getElementById("modalPlantPrice").textContent = `₹${p.price}`;
+      document.getElementById("modalPlantDesc").textContent = p.description;
+      document.getElementById("modalSellerName").textContent = p.nurseryName;
+      document.getElementById("modalSellerRole").textContent = p.sellerRole;
+      document.getElementById("modalLocation").textContent = `${p.city}, ${p.state}`;
+      document.getElementById("modalPhone").textContent = p.phone || "Contact via Gmail";
+      document.getElementById("modalGmail").textContent = p.gmail;
+
+      const subj = encodeURIComponent(`Plant Inquiry: ${p.name} (₹${p.price}) on ${settings.siteName}`);
+      const body = encodeURIComponent(`Hello ${p.nurseryName},\n\nI saw "${p.name}" listed at ₹${p.price} on ${settings.siteName}. Is it available?\n\nThank you!`);
+      document.getElementById("modalContactBtn").href = `mailto:${p.gmail}?subject=${subj}&body=${body}`;
+
+      const m = document.getElementById("plantModal");
+      m.classList.remove("hidden"); m.classList.add("flex");
+    }
+    function closePlantModal() {
+      const m = document.getElementById("plantModal");
+      m.classList.add("hidden"); m.classList.remove("flex");
+    }
+
+    // =========================================================================
+    // 9. SELL / ADD PLANT (WITH COMPRESSED IMAGE UPLOAD)
+    // =========================================================================
+    function populateCityDropdowns() {
+      const opts = INDIAN_CITIES.map((c, i) => `<option value="${i}">${c.city}, ${c.state}</option>`).join("");
+      document.getElementById("sellCitySelect").innerHTML = opts;
+      document.getElementById("manualCitySelect").innerHTML = `<option value="">-- Pick Indian City --</option>` + opts;
+    }
+
+    function compressImageFile(file, maxW, callback) {
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          callback(canvas.toDataURL("image/jpeg", 0.72));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handlePlantImageUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      compressImageFile(file, 600, dataUrl => {
+        uploadedPlantImgData = dataUrl;
+        document.getElementById("sellImagePreview").src = dataUrl;
+        document.getElementById("sellImagePreviewContainer").classList.remove("hidden");
+      });
+    }
+
+    function previewPlantUrlImage() {
+      const url = document.getElementById("sellImageUrl").value.trim();
+      if (url) {
+        uploadedPlantImgData = "";
+        document.getElementById("sellImagePreview").src = url;
+        document.getElementById("sellImagePreviewContainer").classList.remove("hidden");
+      }
+    }
+
+    function handleSellPlantSubmit(e) {
+      e.preventDefault();
+      const role = document.querySelector('input[name="sellerRole"]:checked').value;
+      const name = document.getElementById("sellPlantName").value.trim();
+      const category = document.getElementById("sellCategory").value;
+      const price = parseInt(document.getElementById("sellPrice").value, 10);
+      const nurseryName = document.getElementById("sellNurseryName").value.trim();
+      const loc = INDIAN_CITIES[parseInt(document.getElementById("sellCitySelect").value, 10)] || INDIAN_CITIES[0];
+      const customTown = document.getElementById("sellCustomTown").value.trim();
+      const phone = document.getElementById("sellPhone").value.trim();
+      const gmail = document.getElementById("sellGmail").value.trim();
+      const desc = document.getElementById("sellDescription").value.trim() || `Healthy ${name} listed by ${nurseryName}.`;
+      const urlInput = document.getElementById("sellImageUrl").value.trim();
+
+      const catImgs = CATEGORY_IMAGES[category] || CATEGORY_IMAGES["Indoor Plants"];
+      const finalImg = uploadedPlantImgData || urlInput || catImgs[0];
+      const isApproved = settings.autoApprove || (currentUser && currentUser.isAdmin);
+
+      plants.unshift({
+        id: Date.now(),
+        name, category, price,
+        sellerRole: role,
+        nurseryName,
+        city: customTown ? `${customTown} (${loc.city})` : loc.city,
+        state: loc.state,
+        lat: loc.lat, lng: loc.lng,
+        phone, gmail,
+        description: desc,
+        image: finalImg,
+        status: isApproved ? "approved" : "pending"
+      });
+
+      savePlants();
+      updatePendingBadge();
+      document.getElementById("sellPlantForm").reset();
+      uploadedPlantImgData = "";
+      document.getElementById("sellImagePreviewContainer").classList.add("hidden");
+
+      if (isApproved) {
+        showToast(`"${name}" published live in the Shop!`, "success");
+        switchTab("shop");
+      } else {
+        showToast(`"${name}" submitted! Waiting for Admin approval.`, "info");
+      }
+    }
+
+    // =========================================================================
+    // 10. INDIA MAP (LEAFLET + HAVERSINE DISTANCE)
+    // =========================================================================
+    function initOrRefreshMap() {
+      if (!mapInstance) {
+        mapInstance = L.map("indiaMap").setView([20.5937, 78.9629], 5);
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          attribution: "&copy; OpenStreetMap contributors"
+        }).addTo(mapInstance);
+        markersLayer = L.layerGroup().addTo(mapInstance);
+      }
+      setTimeout(() => mapInstance.invalidateSize(), 200);
+      renderMapMarkersAndList(null, null);
+    }
+
+    function haversineKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+      return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+    }
+
+    function flyToNursery(lat, lng) {
+      if (mapInstance) {
+        mapInstance.flyTo([lat, lng], 10, { duration: 1.2 });
+        document.getElementById("indiaMap").scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+
+    function renderMapMarkersAndList(userLat, userLng, label = "") {
+      if (!markersLayer) return;
+      markersLayer.clearLayers();
+
+      const groups = {};
+      plants.filter(p => p.status === "approved").forEach(p => {
+        const key = `${p.nurseryName}|${p.city}`;
+        if (!groups[key]) {
+          groups[key] = { nurseryName: p.nurseryName, city: p.city, state: p.state, lat: p.lat, lng: p.lng, gmail: p.gmail, plants: [] };
+        }
+        groups[key].plants.push(p);
+      });
+
+      let nurseries = Object.values(groups);
+      if (userLat !== null && userLng !== null) {
+        nurseries = nurseries.map(n => ({ ...n, distanceKm: haversineKm(userLat, userLng, n.lat, n.lng) }))
+                             .sort((a, b) => a.distanceKm - b.distanceKm);
+        document.getElementById("nearbyListTitle").textContent = `Nearest Nurseries to ${label || "Your Location"}`;
+        document.getElementById("nearbyCoordsBadge").textContent = "Sorted by closest distance";
+      } else {
+        document.getElementById("nearbyListTitle").textContent = `Active Nurseries Across India (${nurseries.length})`;
+        document.getElementById("nearbyCoordsBadge").textContent = "Showing all nurseries";
+      }
+
+      nurseries.forEach(n => {
+        const items = n.plants.slice(0, 4).map(p => `<li>• <b>${p.name}</b> — ₹${p.price}</li>`).join("");
+        const distHtml = n.distanceKm !== undefined ? `<div style="color:#047857;font-weight:700;margin-bottom:4px;">📍 ${n.distanceKm.toFixed(1)} km away</div>` : "";
+        L.marker([n.lat, n.lng]).bindPopup(`
+          <div style="min-width:190px;font-family:Inter,sans-serif;font-size:12px;">
+            <div style="font-weight:800;color:#065f46;">🏡 ${n.nurseryName}</div>
+            <div style="color:#475569;margin-bottom:4px;">${n.city}, ${n.state}</div>
+            ${distHtml}
+            <ul style="margin:4px 0;padding:0;list-style:none;">${items}</ul>
+          </div>
+        `).addTo(markersLayer);
+      });
+
+      document.getElementById("nearbyNurseriesList").innerHTML = nurseries.map(n => `
+        <div class="p-4 rounded-xl border border-slate-200 hover:border-emerald-300 bg-slate-50/50 transition space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h4 class="font-bold text-slate-900 text-sm">${n.nurseryName}</h4>
+              <p class="text-xs text-slate-500">${n.city}, ${n.state}</p>
+            </div>
+            ${n.distanceKm !== undefined
+              ? `<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">${n.distanceKm.toFixed(0)} km</span>`
+              : `<span class="px-2.5 py-1 rounded-full bg-slate-200 text-slate-700 text-xs font-bold">${n.plants.length} plants</span>`}
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            ${n.plants.slice(0, 3).map(p => `
+              <button onclick="openPlantModal(${p.id})" class="px-2 py-1 rounded-lg bg-white border border-slate-200 hover:border-emerald-400 text-[11px] font-medium text-slate-700">
+                ${p.name} <strong class="text-emerald-700">₹${p.price}</strong>
+              </button>
+            `).join("")}
+          </div>
+          <button onclick="flyToNursery(${n.lat}, ${n.lng})" class="text-xs font-bold text-emerald-700 hover:underline flex items-center gap-1">
+            <i class="fa-solid fa-location-arrow"></i> Fly to on Map
+          </button>
+        </div>
+      `).join("");
+    }
+
+    function detectUserLocation() {
+      if (!navigator.geolocation) return showToast("GPS not supported. Pick a city from the dropdown.", "error");
+      showToast("Detecting your location...", "info");
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          const { latitude, longitude } = pos.coords;
+          if (userLocationMarker) mapInstance.removeLayer(userLocationMarker);
+          userLocationMarker = L.circleMarker([latitude, longitude], { radius: 9, fillColor: "#2563eb", color: "#fff", weight: 3, fillOpacity: 0.9 })
+            .addTo(mapInstance).bindPopup("<b>You are here</b>").openPopup();
+          mapInstance.setView([latitude, longitude], 7);
+          renderMapMarkersAndList(latitude, longitude, "Your GPS Location");
+          showToast("Sorted nurseries by nearest distance!", "success");
+        },
+        () => showToast("Location permission denied. Pick a city instead.", "error")
+      );
+    }
+
+    function selectManualCity() {
+      const idx = document.getElementById("manualCitySelect").value;
+      if (idx === "") {
+        mapInstance.setView([20.5937, 78.9629], 5);
+        return renderMapMarkersAndList(null, null);
+      }
+      const c = INDIAN_CITIES[parseInt(idx, 10)];
+      mapInstance.setView([c.lat, c.lng], 7);
+      renderMapMarkersAndList(c.lat, c.lng, `${c.city}, ${c.state}`);
+    }
+
+    // =========================================================================
+    // 11. LOGIN & AUTHENTICATION
+    // =========================================================================
+    function switchLoginMode(mode) {
+      const cBtn = document.getElementById("loginTabCustomerBtn");
+      const aBtn = document.getElementById("loginTabAdminBtn");
+      const cForm = document.getElementById("customerLoginForm");
+      const aForm = document.getElementById("adminLoginForm");
+      if (mode === "customer") {
+        cBtn.className = "py-2 rounded-lg text-xs font-bold bg-white text-emerald-700 shadow-sm transition";
+        aBtn.className = "py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition";
+        cForm.classList.remove("hidden"); aForm.classList.add("hidden");
+      } else {
+        aBtn.className = "py-2 rounded-lg text-xs font-bold bg-white text-amber-800 shadow-sm transition";
+        cBtn.className = "py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition";
+        aForm.classList.remove("hidden"); cForm.classList.add("hidden");
+      }
+    }
+
+    function handleCustomerLogin(e) {
+      e.preventDefault();
+      currentUser = {
+        name: document.getElementById("custName").value.trim(),
+        contact: document.getElementById("custContact").value.trim(),
+        role: document.getElementById("custRole").value,
+        isAdmin: false
+      };
+      saveSession();
+      updateAuthUI();
+      showToast(`Welcome, ${currentUser.name}!`, "success");
+      switchTab("shop");
+    }
+
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById("adminEmailInput").value.trim().toLowerCase();
+      const pass = document.getElementById("adminPassInput").value;
+      if (email === settings.adminEmail.toLowerCase() && pass === settings.adminPass) {
+        currentUser = { name: "Admin", contact: settings.adminEmail, role: "Admin", isAdmin: true };
+        saveSession();
+        updateAuthUI();
+        showToast("Admin login successful!", "success");
+        switchTab("admin");
+      } else {
+        showToast("Invalid Admin Gmail or Password!", "error");
+      }
+    }
+
+    function logoutUser() {
+      currentUser = null;
+      saveSession();
+      updateAuthUI();
+      showToast("Logged out.", "info");
+      switchTab("shop");
+    }
+
+    // =========================================================================
+    // 12. ADMIN CONTROL PANEL (LISTINGS, SPONSORS, ICONS, SETTINGS)
+    // =========================================================================
+    function switchAdminSubTab(sub) {
+      document.querySelectorAll(".admin-sub-panel").forEach(p => p.classList.add("hidden"));
+      document.getElementById(`adminSub-${sub}`).classList.remove("hidden");
+      document.querySelectorAll(".admin-sub-btn").forEach(b => {
+        b.classList.remove("bg-emerald-600", "text-white");
+        b.classList.add("text-slate-600");
+      });
+      const active = document.getElementById(`adminSubBtn-${sub}`);
+      active.classList.remove("text-slate-600");
+      active.classList.add("bg-emerald-600", "text-white");
+    }
+
+    function renderAdminPanel() {
+      const approved = plants.filter(p => p.status === "approved");
+      const pending = plants.filter(p => p.status === "pending");
+      document.getElementById("statApproved").textContent = approved.length;
+      document.getElementById("statPending").textContent = pending.length;
+      document.getElementById("statSponsors").textContent = sponsors.length;
+      document.getElementById("statIcons").textContent = siteIcons.custom.length;
+
+      // Pending List
+      const pList = document.getElementById("adminPendingList");
+      pList.innerHTML = pending.length === 0
+        ? `<p class="text-sm text-slate-500">🎉 No pending plant approvals.</p>`
+        : pending.map(p => `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-amber-50/70 border border-amber-200">
+            <div class="flex items-center gap-3">
+              <img src="${p.image}" onerror="this.onerror=null;this.src='${FALLBACK_PLANT_SVG}';" class="w-12 h-12 rounded-lg object-cover border border-amber-200" />
+              <div>
+                <div class="font-bold text-slate-900 text-sm">${p.name} — <span class="text-emerald-700">₹${p.price}</span></div>
+                <div class="text-xs text-slate-600">${p.nurseryName} (${p.sellerRole}) • ${p.city}, ${p.state}</div>
+              </div>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="approvePlant(${p.id})" class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg text-xs">✓ Approve</button>
+              <button onclick="deletePlant(${p.id})" class="px-3.5 py-1.5 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-lg text-xs">✕ Delete</button>
+            </div>
+          </div>
+        `).join("");
+
+      renderAdminPlantsTable();
+      renderAdminSponsorsList();
+      renderAdminIconsManager();
+    }
+
+    function renderAdminPlantsTable() {
+      const q = (document.getElementById("adminPlantSearch").value || "").toLowerCase().trim();
+      let list = plants.filter(p => p.status === "approved");
+      if (q) list = list.filter(p => p.name.toLowerCase().includes(q) || p.city.toLowerCase().includes(q) || p.nurseryName.toLowerCase().includes(q));
+      document.getElementById("adminPlantsTableBody").innerHTML = list.map(p => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2.5 px-3 font-bold text-slate-800">${p.name}</td>
+          <td class="py-2.5 px-3 text-slate-600">${p.category}</td>
+          <td class="py-2.5 px-3">
+            <input type="number" value="${p.price}" min="1" onchange="updatePlantPrice(${p.id}, this.value)" class="w-20 px-2 py-1 rounded-lg border border-slate-200 font-bold text-emerald-700 text-xs" />
+          </td>
+          <td class="py-2.5 px-3 text-slate-600">${p.nurseryName} (${p.city})</td>
+          <td class="py-2.5 px-3 text-right">
+            <button onclick="deletePlant(${p.id})" class="px-2.5 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold rounded-lg text-xs">Delete</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function approvePlant(id) {
+      const p = plants.find(x => x.id === id);
+      if (!p) return;
+      p.status = "approved";
+      savePlants(); updatePendingBadge(); renderAdminPanel();
+      showToast(`Approved "${p.name}"!`, "success");
+    }
+
+    function updatePlantPrice(id, val) {
+      const p = plants.find(x => x.id === id);
+      const num = parseInt(val, 10);
+      if (!p || isNaN(num) || num < 1) return;
+      p.price = num;
+      savePlants();
+      showToast(`Updated "${p.name}" price to ₹${num}`, "success");
+    }
+
+    function deletePlant(id) {
+      const p = plants.find(x => x.id === id);
+      if (!p) return;
+      openConfirmModal("Delete Plant?", `Remove "${p.name}" permanently?`, () => {
+        plants = plants.filter(x => x.id !== id);
+        savePlants(); updatePendingBadge(); renderAdminPanel();
+        showToast(`Deleted "${p.name}".`, "info");
+      });
+    }
+
+    // --- SPONSORS MANAGER ---
+    function handleSponsorLogoUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      compressImageFile(file, 200, dataUrl => {
+        uploadedSponsorLogoData = dataUrl;
+        document.getElementById("sponsorLogo").value = dataUrl;
+        showToast("Sponsor logo uploaded!", "success");
+      });
+    }
+
+    function handleSaveSponsor(e) {
+      e.preventDefault();
+      const editId = document.getElementById("sponsorEditId").value;
+      const obj = {
+        id: editId ? parseInt(editId, 10) : Date.now(),
+        name: document.getElementById("sponsorName").value.trim(),
+        tier: document.getElementById("sponsorTier").value,
+        tagline: document.getElementById("sponsorTagline").value.trim(),
+        link: document.getElementById("sponsorLink").value.trim() || "#",
+        logo: uploadedSponsorLogoData || document.getElementById("sponsorLogo").value.trim() || "fa-solid fa-star"
+      };
+
+      if (editId) {
+        const idx = sponsors.findIndex(s => s.id === obj.id);
+        if (idx !== -1) sponsors[idx] = obj;
+      } else {
+        sponsors.unshift(obj);
+      }
+
+      saveSponsors();
+      resetSponsorForm();
+      renderSponsorsEverywhere();
+      renderAdminPanel();
+      showToast(`Sponsor "${obj.name}" saved!`, "success");
+    }
+
+    function editSponsor(id) {
+      const sp = sponsors.find(s => s.id === id);
+      if (!sp) return;
+      document.getElementById("sponsorEditId").value = sp.id;
+      document.getElementById("sponsorName").value = sp.name;
+      document.getElementById("sponsorTier").value = sp.tier;
+      document.getElementById("sponsorTagline").value = sp.tagline;
+      document.getElementById("sponsorLink").value = sp.link;
+      document.getElementById("sponsorLogo").value = sp.logo;
+      document.getElementById("sponsorFormHeading").innerHTML = `<i class="fa-solid fa-pen text-amber-600"></i> Editing Sponsor: ${sp.name}`;
+    }
+
+    function deleteSponsor(id) {
+      const sp = sponsors.find(s => s.id === id);
+      if (!sp) return;
+      openConfirmModal("Delete Sponsor?", `Remove sponsor "${sp.name}"?`, () => {
+        sponsors = sponsors.filter(s => s.id !== id);
+        saveSponsors(); renderSponsorsEverywhere(); renderAdminPanel();
+        showToast(`Deleted sponsor "${sp.name}".`, "info");
+      });
+    }
+
+    function resetSponsorForm() {
+      document.getElementById("adminSponsorForm").reset();
+      document.getElementById("sponsorEditId").value = "";
+      uploadedSponsorLogoData = "";
+      document.getElementById("sponsorFormHeading").innerHTML = `<i class="fa-solid fa-handshake text-amber-600"></i> Add / Edit Sponsor`;
+    }
+
+    function renderAdminSponsorsList() {
+      const box = document.getElementById("adminSponsorsList");
+      if (!sponsors.length) {
+        box.innerHTML = `<p class="text-sm text-slate-500">No sponsors added yet.</p>`;
+        return;
+      }
+      box.innerHTML = sponsors.map(sp => `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg shrink-0 overflow-hidden">
+              ${renderIconHtml(sp.logo)}
+            </div>
+            <div>
+              <div class="font-bold text-slate-900 text-sm">${sp.name} <span class="text-[10px] px-2 py-0.5 rounded bg-amber-100 text-amber-800 ml-1">${sp.tier}</span></div>
+              <div class="text-xs text-slate-500">${sp.tagline}</div>
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="editSponsor(${sp.id})" class="px-3 py-1.5 bg-white border border-slate-200 hover:border-emerald-400 text-slate-700 font-bold rounded-lg text-xs">Edit</button>
+            <button onclick="deleteSponsor(${sp.id})" class="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold rounded-lg text-xs">Delete</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // --- WEBSITE ICONS MANAGER (ADMIN ONLY) ---
+    function copyIconPreset(val) {
+      const ta = document.createElement("textarea");
+      ta.value = val;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+      showToast(`Copied "${val}" — paste into any icon field!`, "info");
+    }
+
+    function renderAdminIconsManager() {
+      // Preset Bar
+      document.getElementById("iconPickerBar").innerHTML = ICON_PICKER_PRESETS.map(p => `
+        <button type="button" onclick="copyIconPreset('${p}')" title="Click to copy: ${p}" class="w-9 h-9 rounded-lg bg-white border border-emerald-200 hover:border-emerald-500 text-emerald-800 flex items-center justify-center text-sm shadow-xs transition">
+          ${renderIconHtml(p)}
+        </button>
+      `).join("");
+
+      // 1. System & Nav Icons
+      const sysItems = [
+        { key: "brandLogo", label: "Website Brand Logo Icon", val: siteIcons.brandLogo },
+        { key: "nav.shop", label: "Nav: Shop & 100 Plants", val: siteIcons.nav.shop },
+        { key: "nav.pricelist", label: "Nav: All Price List", val: siteIcons.nav.pricelist },
+        { key: "nav.map", label: "Nav: India Nursery Map", val: siteIcons.nav.map },
+        { key: "nav.sell", label: "Nav: Sell / Add Plant", val: siteIcons.nav.sell },
+        { key: "nav.sponsors", label: "Nav: Sponsors", val: siteIcons.nav.sponsors },
+        { key: "nav.login", label: "Nav: Login / Account", val: siteIcons.nav.login },
+        { key: "nav.admin", label: "Nav: Admin Panel", val: siteIcons.nav.admin }
+      ];
+      document.getElementById("adminSystemIconsGrid").innerHTML = sysItems.map(it => `
+        <div class="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="w-9 h-9 rounded-lg bg-white border border-slate-200 text-emerald-700 flex items-center justify-center shrink-0">
+            ${renderIconHtml(it.val)}
+          </div>
+          <div class="flex-1 min-w-0">
+            <label class="block text-[11px] font-bold text-slate-600">${it.label}</label>
+            <input type="text" data-sys-icon="${it.key}" value="${it.val}" class="w-full mt-0.5 px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-xs outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+      `).join("");
+
+      // 2. Category Icons
+      document.getElementById("adminCategoryIconsGrid").innerHTML = Object.keys(siteIcons.categories).map(cat => `
+        <div class="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="w-9 h-9 rounded-lg bg-white border border-slate-200 text-emerald-700 flex items-center justify-center shrink-0">
+            ${renderIconHtml(siteIcons.categories[cat])}
+          </div>
+          <div class="flex-1 min-w-0">
+            <label class="block text-[11px] font-bold text-slate-600">${cat}</label>
+            <input type="text" data-cat-icon="${cat}" value="${siteIcons.categories[cat]}" class="w-full mt-0.5 px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-xs outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+      `).join("");
+
+      // 3. Custom Website Icons
+      const cList = document.getElementById("adminCustomIconsList");
+      cList.innerHTML = siteIcons.custom.length === 0
+        ? `<p class="text-xs text-slate-500">No custom icons added.</p>`
+        : siteIcons.custom.map(ic => `
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-8 h-8 rounded-lg bg-white border border-slate-200 text-indigo-600 flex items-center justify-center shrink-0">
+                ${renderIconHtml(ic.icon)}
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-slate-800">${ic.label}</div>
+                <div class="text-[11px] text-slate-500 truncate">${ic.url}</div>
+              </div>
+            </div>
+            <div class="flex gap-1.5 shrink-0">
+              <button onclick="editCustomIcon(${ic.id})" class="px-2.5 py-1 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-700">Edit</button>
+              <button onclick="deleteCustomIcon(${ic.id})" class="px-2.5 py-1 bg-rose-50 text-rose-700 rounded-lg text-xs font-bold">Delete</button>
+            </div>
+          </div>
+        `).join("");
+    }
+
+    function saveSystemIcons() {
+      document.querySelectorAll("[data-sys-icon]").forEach(inp => {
+        const key = inp.getAttribute("data-sys-icon");
+        const val = inp.value.trim();
+        if (key === "brandLogo") siteIcons.brandLogo = val;
+        else if (key.startsWith("nav.")) siteIcons.nav[key.split(".")[1]] = val;
+      });
+      saveIcons();
+      applyAllDynamicUI();
+      renderAdminIconsManager();
+      showToast("Brand & Navigation icons updated!", "success");
+    }
+
+    function saveCategoryIcons() {
+      document.querySelectorAll("[data-cat-icon]").forEach(inp => {
+        const cat = inp.getAttribute("data-cat-icon");
+        siteIcons.categories[cat] = inp.value.trim();
+      });
+      saveIcons();
+      applyAllDynamicUI();
+      renderAdminIconsManager();
+      showToast("Category icons updated!", "success");
+    }
+
+    function handleAddCustomIcon(e) {
+      e.preventDefault();
+      const editId = document.getElementById("customIconEditId").value;
+      const obj = {
+        id: editId ? parseInt(editId, 10) : Date.now(),
+        label: document.getElementById("customIconLabel").value.trim(),
+        icon: document.getElementById("customIconValue").value.trim(),
+        url: document.getElementById("customIconUrl").value.trim()
+      };
+      if (editId) {
+        const idx = siteIcons.custom.findIndex(x => x.id === obj.id);
+        if (idx !== -1) siteIcons.custom[idx] = obj;
+      } else {
+        siteIcons.custom.push(obj);
+      }
+      document.getElementById("customIconEditId").value = "";
+      document.getElementById("customIconLabel").value = "";
+      document.getElementById("customIconValue").value = "";
+      document.getElementById("customIconUrl").value = "";
+      saveIcons();
+      applyAllDynamicUI();
+      renderAdminPanel();
+      showToast(`Custom icon "${obj.label}" saved!`, "success");
+    }
+
+    function editCustomIcon(id) {
+      const ic = siteIcons.custom.find(x => x.id === id);
+      if (!ic) return;
+      document.getElementById("customIconEditId").value = ic.id;
+      document.getElementById("customIconLabel").value = ic.label;
+      document.getElementById("customIconValue").value = ic.icon;
+      document.getElementById("customIconUrl").value = ic.url;
+    }
+
+    function deleteCustomIcon(id) {
+      siteIcons.custom = siteIcons.custom.filter(x => x.id !== id);
+      saveIcons();
+      applyAllDynamicUI();
+      renderAdminPanel();
+      showToast("Custom icon deleted.", "info");
+    }
+
+    // --- SITE SETTINGS ---
+    function saveAdminSettings(e) {
+      e.preventDefault();
+      settings.siteName = document.getElementById("settingSiteName").value.trim() || "KisanPlant India";
+      settings.tagline = document.getElementById("settingTagline").value.trim() || "100% Free • Farmers to You";
+      settings.adminEmail = document.getElementById("settingAdminEmail").value.trim() || "admin@kisanplant.com";
+      settings.adminPhone = document.getElementById("settingAdminPhone").value.trim() || "+91 98765 43210";
+      settings.adminPass = document.getElementById("settingAdminPass").value || "admin123";
+      settings.sponsorNote = document.getElementById("settingSponsorNote").value.trim();
+      settings.promoText = document.getElementById("settingPromoText").value.trim();
+      settings.promoEnabled = document.getElementById("settingPromoEnabled").checked;
+      settings.autoApprove = document.getElementById("settingAutoApprove").checked;
+
+      saveSettings();
+      applyAllDynamicUI();
+      showToast("All website settings & sponsor contact details saved!", "success");
+    }
+
+    function confirmResetDefaults() {
+      openConfirmModal(
+        "Reset Everything to Defaults?",
+        "This restores the original 100 plants, default sponsors, default icons, and default settings.",
+        () => {
+          plants = generate100DefaultPlants();
+          sponsors = JSON.parse(JSON.stringify(DEFAULT_SPONSORS));
+          siteIcons = JSON.parse(JSON.stringify(DEFAULT_ICONS));
+          settings = { ...DEFAULT_SETTINGS };
+          savePlants(); saveSponsors(); saveIcons(); saveSettings();
+          applyAllDynamicUI(); updatePendingBadge(); renderAdminPanel(); renderShop();
+          showToast("Restored all defaults!", "success");
+        }
+      );
+    }
+
+    // =========================================================================
+    // 13. INITIALIZE ON LOAD
+    // =========================================================================
+    window.addEventListener("DOMContentLoaded", () => {
+      loadState();
+      populateCityDropdowns();
+      applyAllDynamicUI();
+      updateAuthUI();
+      renderShop();
+    });
+  </script>
+</body>
+</html>
+```
