@@ -1,0 +1,38 @@
+# 🌱 KisanPlant India
+
+**KisanPlant India** is a 100% free, community-driven web application designed to directly connect farmers, nursery owners, nursery workers, and plant buyers across India.
+
+🔗 **Live Website:** `https://your-username.github.io/kisanplant-india/`
+
+---
+
+## ✨ Key Features
+
+- **100+ Pre-Loaded Indian Plants & Price List:** Browse fruit, flowering, indoor, medicinal, spice, palm, and timber plants with photos, prices in ₹, search, category filters, and a toggle between **Shop Cards** and an **All Price List** table.
+- **Free Plant Listing (Sell / Add Plant):** Farmers, nursery owners, and workers can upload plant images, set expected prices, and add their city/location for free.
+- **Interactive India Nursery Map:** Built with Leaflet.js, featuring GPS location detection, a manual Indian city selector, distance calculation, and nearby nursery/plant markers.
+- **Persistent Left Dashboard:** Quick navigation, custom icon links, sponsor spotlight, and a dedicated **Admin Contact for Sponsors** card.
+- **Sponsors Showcase:** Dedicated section for partners and sponsors supporting farmers and nurseries.
+- **Customer & Admin Login:** Instant sign-in for customers/farmers and protected login for the site administrator.
+- **Admin Control Panel (Admin Only):**
+  - Approve, edit, or delete plant listings and prices.
+  - Add, edit, or delete sponsors and logos.
+  - Customize website icons (brand logo, navigation icons, category icons, and quick links).
+  - Update website name, tagline, promotion banner, admin Gmail ID, sponsor contact details, and admin password.
+
+---
+
+## 🛠️ Tech Stack
+
+- **Frontend:** HTML5, CSS3, Vanilla JavaScript (Single-file architecture in `index.html`)
+- **Maps:** [Leaflet.js](https://leafletjs.com/) & OpenStreetMap
+- **Icons:** Font Awesome & SVG fallbacks
+- **Hosting:** GitHub Pages
+
+---
+
+## 🚀 How to Run Locally or Deploy
+
+1. **Download or Clone** this repository:
+   ```bash
+   git clone [https://github.com/your-username/kisanplant-india.git](https://github.com/your-username/kisanplant-india.git)
